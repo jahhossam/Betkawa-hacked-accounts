@@ -336,7 +336,7 @@
         text-align: center;
         white-space: nowrap;
         color: #ffffff !important;
-        text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+        text-shadow: none !important;
     }
 
     .crash-value.crashing {
@@ -2096,24 +2096,21 @@ function processRandomCashouts() {
         if (!glowLayer) return;
 
         // Determine color based on multiplier
-        let color1, color2, textColor;
+        let color1, color2;
         let intensity = Math.min(1, (multiplier - 1) / 15);
         
         if (multiplier < 2) {
             // Blue glow - increased intensity
             color1 = 'rgba(59, 130, 246, 1)';
             color2 = 'rgba(37, 99, 235, 0)';
-            textColor = 'rgba(59, 130, 246, 1)';
         } else if (multiplier < 10) {
             // Purple glow - increased intensity
             color1 = 'rgba(168, 85, 247, 1)';
             color2 = 'rgba(147, 51, 234, 0)';
-            textColor = 'rgba(168, 85, 247, 1)';
         } else {
             // Pink/Red glow - minimized size
             color1 = 'rgba(236, 72, 153, 0.8)';
             color2 = 'rgba(219, 39, 119, 0)';
-            textColor = 'rgba(236, 72, 153, 0.7)';
         }
 
         // Different glow sizes for different colors
@@ -2150,15 +2147,9 @@ function processRandomCashouts() {
         glowLayer.style.left = '0';
         glowLayer.style.pointerEvents = 'none';
         
-        // Add text shadow to the multiplier
+        // Keep multiplier glyphs pure white; radial glow remains on its own layer.
         const crashValue = document.getElementById('crashValue');
-        if (crashValue) {
-            crashValue.style.textShadow = `
-                0 0 30px ${textColor},
-                0 0 60px ${textColor},
-                0 0 90px ${color1}
-            `;
-        }
+        if (crashValue) crashValue.style.textShadow = 'none';
     }
 
     function resetGlow() {
@@ -2171,11 +2162,9 @@ function processRandomCashouts() {
         glowLayer.style.transform = 'scale(1)';
         glowLayer.style.mixBlendMode = 'normal';
         
-        // Reset text shadow
+        // Keep multiplier glyphs free of text shadow in every glow state.
         const crashValue = document.getElementById('crashValue');
-        if (crashValue) {
-            crashValue.style.textShadow = '0 0 30px rgba(255, 255, 255, 0.5)';
-        }
+        if (crashValue) crashValue.style.textShadow = 'none';
     
     }
 
