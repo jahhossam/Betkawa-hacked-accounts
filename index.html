@@ -619,6 +619,15 @@
         width: 100%;
     }
 
+    /* Keep the crash label out of the multiplier's layout flow. */
+    #crashMessage {
+        position: absolute;
+        top: -45px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+    }
+
     .countdown-bar-container {
         position: absolute;
         bottom: 0;
@@ -1001,7 +1010,7 @@
         <!-- Multiplier Display -->
         <div class="multiplier-display">
             <div id="crashValue" class="crash-value"> 1.00; </div>
-            <div id="crashMessage" style="font-size: 25px; font-weight: 700; color: #f7f7f7; margin-top: -125px; display: none; text-shadow: 0 0 20px rgba(220, 38, 38, 0);">FLEW AWAY!</div>
+            <div id="crashMessage" style="font-size: 25px; font-weight: 700; color: #f7f7f7; display: none; text-shadow: 0 0 20px rgba(220, 38, 38, 0);">FLEW AWAY!</div>
             <div style="font-size: 0px; color: #6b728000; margin-top: 2px;" id="roundTimer">Next round starting...</div>
         </div>
 
