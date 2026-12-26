@@ -663,6 +663,63 @@
    GATE LOGIN/REGISTER MODAL - HIDDEN UNTIL VIEW CASHBACK CLICKED
    ============================================================ */
 
+
+    /* Fixed, non-interactive bottom lip matching the supplied reference. */
+    #bottomLip {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: calc(clamp(56px, 14.65vw, 225px) + env(safe-area-inset-bottom));
+        padding: 0 3.1vw env(safe-area-inset-bottom);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0;
+        background: #171a1e;
+        z-index: 9998;
+        pointer-events: none;
+        box-sizing: border-box;
+    }
+    #bottomLip .lip-close {
+        width: clamp(36px, 9.4vw, 145px);
+        height: clamp(36px, 9.4vw, 145px);
+        border-radius: 50%;
+        background: #303438;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+    }
+    #bottomLip .lip-close svg {
+        width: 55%;
+        height: 55%;
+    }
+    #bottomLip .lip-icon {
+        width: clamp(22px, 4.8vw, 74px);
+        height: clamp(22px, 4.8vw, 74px);
+        flex: 0 0 auto;
+    }
+    #bottomLip .lip-star { margin-left: auto; margin-right: 7.8vw; }
+    #bottomLip .lip-info { margin-right: 7.1vw; }
+    #bottomLip .lip-deposit {
+        width: clamp(73px, 19.1vw, 294px);
+        height: clamp(36px, 9.5vw, 146px);
+        border-radius: clamp(9px, 1.8vw, 28px);
+        background: #28a71d;
+        color: #171a1e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', system-ui, sans-serif;
+        font-size: clamp(15px, 3.6vw, 55px);
+        font-weight: 800;
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+    body { padding-bottom: clamp(56px, 14.65vw, 225px); }
+
 </style>
 </head>
 <body>
@@ -3365,5 +3422,23 @@ window.dismissSignal = dismissSignal;
 
     // ============================================================
     </script>
-       </body>
+       
+<!-- Decorative bottom lip: intentionally has no actions or destinations. -->
+<div id="bottomLip" aria-hidden="true">
+    <div class="lip-close">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M12 12L36 36M36 12L12 36" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+    </div>
+    <svg class="lip-icon lip-star" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 4.5L30.1 17L43.8 19L33.9 28.7L36.2 42.4L24 35.9L11.8 42.4L14.1 28.7L4.2 19L17.9 17L24 4.5Z" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="lip-icon lip-info" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="19" stroke="#ffffff" stroke-width="2.8"/>
+        <path d="M24 21V33M24 15.5V16" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <div class="lip-deposit">Deposit</div>
+</div>
+
+</body>
 </html>
