@@ -720,6 +720,32 @@
     }
     body { padding-bottom: clamp(56px, 14.65vw, 225px); }
 
+
+    /* Compact overlapping PFP pill; right edge stays anchored in place. */
+    #countdownStats > div {
+        gap: 0 !important;
+        padding: 3px 7px !important;
+        background: rgba(35, 38, 41, 0.88) !important;
+    }
+    #countdownStats img {
+        width: 25px !important;
+        height: 25px !important;
+        flex: 0 0 25px !important;
+        margin-left: -8px !important;
+        position: relative;
+    }
+    #countdownStats img:first-of-type {
+        margin-left: 0 !important;
+    }
+    #countdownStats img:nth-of-type(1) { z-index: 1; }
+    #countdownStats img:nth-of-type(2) { z-index: 2; }
+    #countdownStats img:nth-of-type(3) { z-index: 3; }
+    #countdownBetCount {
+        margin-left: 6px !important;
+        white-space: nowrap;
+        flex: 0 0 auto;
+    }
+
 </style>
 </head>
 <body>
