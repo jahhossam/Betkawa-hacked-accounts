@@ -39,6 +39,89 @@
         max-height: none !important;
     }
 
+    .round-summary-pill {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0 0 12px;
+        padding: 11px 13px 10px;
+        background: #141516;
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .summary-top-row, .summary-second-row {
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .summary-pfps {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        padding-left: 1px;
+    }
+    .summary-pfp {
+        width: 27px;
+        height: 27px;
+        box-sizing: border-box;
+        border: 2px solid #141516;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #25272a;
+        flex: 0 0 27px;
+        position: relative;
+    }
+    .summary-pfp + .summary-pfp { margin-left: -9px; }
+    .summary-pfp:nth-child(1) { z-index: 1; }
+    .summary-pfp:nth-child(2) { z-index: 2; }
+    .summary-pfp:nth-child(3) { z-index: 3; }
+    .summary-pfp img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .summary-total-amount {
+        color: #fff;
+        font-weight: 700;
+        font-size: clamp(11px, 4.2vw, 16px);
+        line-height: 1.15;
+        text-align: right;
+        white-space: nowrap;
+        min-width: 0;
+        max-width: 72%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
+    }
+    .summary-bet-counter {
+        color: #9ea0a5;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.2;
+    }
+    .summary-total-label {
+        color: #9ea0a5;
+        font-size: 9px;
+        font-weight: 400;
+        text-align: right;
+        white-space: nowrap;
+    }
+    .summary-progress-track {
+        width: 100%;
+        height: 4px;
+        background: #303236;
+        border-radius: 99px;
+        overflow: hidden;
+    }
+    .summary-progress-fill {
+        width: 0%;
+        height: 100%;
+        background: #777d25;
+        border-radius: inherit;
+        transition: width 420ms ease-out;
+    }
+
     .bet-button {
         background-color: #28a71d;
         border-radius: 12px;
@@ -1264,39 +1347,24 @@
                 <div id="tabTop" class="activity-tab-option" onclick="switchTab('top')"><span>Top</span></div>
             </div>
         </div>
-                            <!-- SUMMARY PANEL -->
-                            <div style="margin: 0 0 12px 0;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; background: #141516; border-radius: 16px; padding: 20px 16px;">
-                                    <div style="display: flex; align-items: center; gap: 5px;">
-                                        <div style="display: flex;">
-                                            <!-- PFP 1 - Real Image Placeholder -->
-                                            <div style="width: 28px; height: 28px; border-radius: 50%; overflow: hidden; border: 2px solid #141516; margin-right: -6px; background: #1a1a2e; flex-shrink: 0;">
-                                                <img id="summaryPfp1" src="assets/pfp1.png" alt="PFP" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'font-size:11px;font-weight:700;color:white;display:flex;align-items:center;justify-content:center;width:100%;height:100%;\'>S</span>';">
-                                            </div>
-                                            <!-- PFP 2 - Real Image Placeholder -->
-                                            <div style="width: 28px; height: 28px; border-radius: 50%; overflow: hidden; border: 2px solid #141516; margin-right: -6px; background: #1a1a2e; flex-shrink: 0;">
-                                                <img id="summaryPfp2" src="assets/pfp2.png" alt="PFP" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'font-size:11px;font-weight:700;color:white;display:flex;align-items:center;justify-content:center;width:100%;height:100%;\'>A</span>';">
-                                            </div>
-                                            <!-- PFP 3 - Real Image Placeholder -->
-                                            <div style="width: 28px; height: 28px; border-radius: 50%; overflow: hidden; border: 2px solid #141516; background: #1a1a2e; flex-shrink: 0;">
-                                                <img id="summaryPfp3" src="assets/pfp3.png" alt="PFP" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'font-size:11px;font-weight:700;color:white;display:flex;align-items:center;justify-content:center;width:100%;height:100%;\'>M</span>';">
-                                            </div>
-                                        </div>
-                                        <span style="color: #9ea0a5; font-size: 12px; font-weight: 400;" id="betCounter">0/0 Bets</span>
+                            <!-- REDESIGNED ROUND SUMMARY PILL -->
+                            <div class="round-summary-pill">
+                                <div class="summary-top-row">
+                                    <div class="summary-pfps">
+                                        <div class="summary-pfp"><img id="summaryPfp1" src="assets/pfp1.png" alt="PFP" onerror="this.style.display='none';"></div>
+                                        <div class="summary-pfp"><img id="summaryPfp2" src="assets/pfp2.png" alt="PFP" onerror="this.style.display='none';"></div>
+                                        <div class="summary-pfp"><img id="summaryPfp3" src="assets/pfp3.png" alt="PFP" onerror="this.style.display='none';"></div>
                                     </div>
-                                    <div style="text-align: right;">
-                                        <div style="color: white; font-weight: 700; font-size: 16px;" id="totalPayout" class="total-win-value">0.00</div>
-                                        <div style="color: #9ea0a5; font-size: 9px; font-weight: 400;">TOTAL WIN UGX</div>
-                                    </div>
+                                    <div id="totalPayout" class="total-win-value summary-total-amount">0.00</div>
+                                </div>
+                                <div class="summary-second-row">
+                                    <div id="betCounter" class="summary-bet-counter">0/0 Bets</div>
+                                    <div class="summary-total-label">TOTAL WIN UGX</div>
+                                </div>
+                                <div class="summary-progress-track">
+                                    <div id="summaryRandomProgress" class="summary-progress-fill"></div>
                                 </div>
                             </div>
-
-        <!-- SEPARATOR + PROGRESS -->
-        <div style="margin: 0 0 12px 0;">
-            <div style="background: #1c1d22; height: 2px; width: 100%; position: relative;">
-                <div id="roundProgress" style="background: #28a71d; width: 0%; height: 2px;"></div>
-            </div>
-        </div>
 
             <!-- STAKER SCOREBOARD -->
     <div id="activityContainer" style="margin: 0; background: #1b1c1d; border-radius: 8px; padding: 4px;"></div>
@@ -1400,11 +1468,35 @@ window.addEventListener('resize', function() {
         return Math.floor(Math.random() * (max - min + 1) + min);
     }
 
+    let summaryProgressTimer = null;
+    let summaryProgressValue = 0;
+    function startSummaryProgress() {
+        if (summaryProgressTimer) clearTimeout(summaryProgressTimer);
+        summaryProgressValue = 0;
+        const fill = document.getElementById('summaryRandomProgress');
+        if (fill) fill.style.width = '0%';
+        const advance = () => {
+            if (gamePhase !== 'running' || summaryProgressValue >= 100) {
+                summaryProgressTimer = null;
+                return;
+            }
+            // Independent of crash point: small, irregular increments with changing pauses.
+            summaryProgressValue = Math.min(100, summaryProgressValue + (0.18 + Math.random() * 0.62));
+            if (fill) fill.style.width = summaryProgressValue.toFixed(2) + '%';
+            summaryProgressTimer = setTimeout(advance, 260 + Math.random() * 820);
+        };
+        summaryProgressTimer = setTimeout(advance, 350 + Math.random() * 650);
+    }
+    function stopSummaryProgress() {
+        if (summaryProgressTimer) clearTimeout(summaryProgressTimer);
+        summaryProgressTimer = null;
+    }
+
     function startTotalWinClimbing() {
         if (totalWinUpdateInterval) clearInterval(totalWinUpdateInterval);
         finalTotalWinAmount = generateRandomTotalWin();
         currentTotalWinDisplay = 0;
-        document.getElementById('totalPayout').innerHTML = '0';
+        document.getElementById('totalPayout').innerHTML = '0.00';
         const duration = 8000;
         const steps = 60;
         let step = 0;
@@ -1417,7 +1509,7 @@ window.addEventListener('resize', function() {
                 const spike = Math.floor(currentTotalWinDisplay * 1.15);
                 currentTotalWinDisplay = Math.min(spike, finalTotalWinAmount);
             }
-            document.getElementById('totalPayout').innerHTML = currentTotalWinDisplay.toLocaleString();
+            document.getElementById('totalPayout').innerHTML = currentTotalWinDisplay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             if (progress >= 1) {
                 clearInterval(totalWinUpdateInterval);
                 totalWinUpdateInterval = null;
@@ -2625,7 +2717,7 @@ function processRandomCashouts() {
                 timeLeft -= 0.1;
                 const progress = ((4.0 - timeLeft) / 4.0) * 100;
                 countdownBar.style.width = progress + '%';
-                roundProgressBar.style.width = progress + '%';
+        
 
                 updateCountdownOverlay(timeLeft, 4.0);
 
@@ -2705,6 +2797,7 @@ function processRandomCashouts() {
         crashValueEl.classList.remove('crashing');
         countdownBar.style.width = '0%';
 
+        startSummaryProgress();
         startTotalWinClimbing();
 
         setTimeout(() => {
@@ -2848,6 +2941,7 @@ function processRandomCashouts() {
         if (gamePhase !== 'running') return;
         if (animationFrameId) cancelAnimationFrame(animationFrameId);
         if (totalWinUpdateInterval) clearInterval(totalWinUpdateInterval);
+        stopSummaryProgress();
 
         gamePhase = 'crashed';
         resetGlow();
