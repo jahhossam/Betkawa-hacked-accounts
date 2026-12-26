@@ -63,9 +63,14 @@
     }
 
     .bet-button.disabled-mode {
-        background-color: #6b7280;
+        /* Disabled interaction must not alter the active Bet/Cashout color. */
         cursor: not-allowed;
-        opacity: 0.7;
+        opacity: 1;
+    }
+
+    /* Consistent rounded corners on both primary betting controls. */
+    #betBtn1, #betBtn2 {
+        border-radius: 14px !important;
     }
 
     .bet-button:active {
@@ -2098,6 +2103,7 @@ function processRandomCashouts() {
         if (!activeBet && !pendingBet && gamePhase !== 'running') {
             btn.style.backgroundColor = '#28a71d';
             text.innerHTML = 'Bet';
+            amountDisplay.style.display = '';
             amountDisplay.innerHTML = `${formatCurrency(betAmountValue)} UGX`;
             subtext.style.display = 'none';
             return;
@@ -2106,20 +2112,25 @@ function processRandomCashouts() {
         if ((activeBet && gamePhase === 'countdown') || (pendingBet && gamePhase === 'running')) {
             btn.style.backgroundColor = '#dc2626';
             text.innerHTML = 'Cancel';
-            const displayAmount = activeBet ? activeBet.amount : (pendingBet ? pendingBet.amount : betAmountValue);
-            amountDisplay.innerHTML = `${formatCurrency(displayAmount)} UGX`;
             if (pendingBet && gamePhase === 'running') {
+                // Pending stake is already represented by the waiting state;
+                // keep the red button to two lines: Cancel / waiting for next round.
+                amountDisplay.style.display = 'none';
                 subtext.innerHTML = 'waiting for next round';
                 subtext.style.display = 'block';
             } else {
+                amountDisplay.style.display = '';
+                const displayAmount = activeBet ? activeBet.amount : betAmountValue;
+                amountDisplay.innerHTML = `${formatCurrency(displayAmount)} UGX`;
                 subtext.style.display = 'none';
             }
             return;
         }
 
         if (activeBet && gamePhase === 'running' && !activeBet.hasCashedOut) {
-            btn.style.backgroundColor = '#f59e0b';
+            btn.style.backgroundColor = '#f5b000';
             text.innerHTML = 'Cashout';
+            amountDisplay.style.display = '';
             const currentWin = activeBet.amount * currentMultiplier;
             amountDisplay.innerHTML = `${formatCurrency(currentWin)} UGX`;
             subtext.style.display = 'none';
@@ -2128,6 +2139,7 @@ function processRandomCashouts() {
 
         btn.style.backgroundColor = '#28a71d';
         text.innerHTML = 'Bet';
+        amountDisplay.style.display = '';
         amountDisplay.innerHTML = `${formatCurrency(betAmountValue)} UGX`;
         subtext.style.display = 'none';
     }
