@@ -765,6 +765,59 @@
         flex: 0 0 auto;
     }
 
+
+    /* Sliding Bet/Auto selector shared by both betting cards. */
+    .bet-auto-switch {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        width: 160px;
+        height: 28px;
+        margin: 0 auto;
+        padding: 2px;
+        overflow: hidden;
+        border-radius: 40px;
+        background: #141516;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+    .bet-auto-indicator {
+        position: absolute;
+        z-index: 0;
+        top: 2px;
+        left: 2px;
+        width: calc(50% - 2px);
+        height: calc(100% - 4px);
+        border-radius: 40px;
+        background: #2c2d30;
+        transform: translateX(0);
+        transition: transform 260ms cubic-bezier(.22,.8,.25,1);
+        pointer-events: none;
+    }
+    .bet-auto-switch.is-auto .bet-auto-indicator {
+        transform: translateX(100%);
+    }
+    .bet-auto-option {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex: 1 1 50%;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        color: #9ea0a5;
+        font-size: 12px;
+        font-weight: 500;
+        text-align: center;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .bet-auto-option span { pointer-events: none; }
+    .bet-auto-switch:not(.is-auto) .bet-option,
+    .bet-auto-switch.is-auto .auto-option {
+        color: #fff;
+        font-weight: 600;
+    }
+
 </style>
 </head>
 <body>
@@ -1058,9 +1111,10 @@
      <!-- BET CARD 1 -->
      <div style="background: #1b1c1d; margin: 0 4px 8px 4px; padding: 6px 8px; border-radius: 12px;">
         <div style="display: flex; justify-content: center; margin-bottom: 6px;">
-            <div style="background: #141516; border-radius: 40px; display: flex; width: 160px;">
-                <div style="flex: 1; background: #2c2d30; border-radius: 40px; padding: 4px 0; text-align: center;"><span style="color: white; font-weight: 600; font-size: 12px;">Bet</span></div>
-                <div id="autoToggle1" style="flex: 1; padding: 4px 0; text-align: center; cursor: pointer;"><span style="color: #9ea0a5; font-weight: 500; font-size: 12px;">Auto</span></div>
+            <div class="bet-auto-switch" id="betAutoSwitch1">
+                <div class="bet-auto-indicator"></div>
+                <div class="bet-auto-option bet-option" id="betToggle1"><span>Bet</span></div>
+                <div class="bet-auto-option auto-option" id="autoToggle1"><span>Auto</span></div>
             </div>
         </div>
         <div style="display: flex; gap: 6px;">
@@ -1091,9 +1145,10 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ea0a5" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" /><line x1="9" y1="4" x2="9" y2="20" /><line x1="15" y1="4" x2="15" y2="20" /></svg>
         </div>
         <div style="display: flex; justify-content: center; margin-bottom: 6px;">
-            <div style="background: #141516; border-radius: 40px; display: flex; width: 160px;">
-                <div style="flex: 1; background: #2c2d30; border-radius: 40px; padding: 4px 0; text-align: center;"><span style="color: white; font-weight: 600; font-size: 12px;">Bet</span></div>
-                <div id="autoToggle2" style="flex: 1; padding: 4px 0; text-align: center; cursor: pointer;"><span style="color: #9ea0a5; font-weight: 500; font-size: 12px;">Auto</span></div>
+            <div class="bet-auto-switch" id="betAutoSwitch2">
+                <div class="bet-auto-indicator"></div>
+                <div class="bet-auto-option bet-option" id="betToggle2"><span>Bet</span></div>
+                <div class="bet-auto-option auto-option" id="autoToggle2"><span>Auto</span></div>
             </div>
         </div>
         <div style="display: flex; gap: 6px;">
@@ -3371,19 +3426,28 @@ function removeSignalButton() {
     closeDashboard();
     showToast('Settings saved!', 'success');
 }
-    autoToggle1.addEventListener('click', () => {
-        autoMode.card1 = !autoMode.card1;
-        autoToggle1.style.background = autoMode.card1 ? '#28a71d' : 'transparent';
-        autoToggle1.querySelector('span').style.color = autoMode.card1 ? 'white' : '#9ea0a5';
-        showToast(autoMode.card1 ? 'Auto-bet enabled' : 'Auto-bet disabled', 'success');
-    });
+    function renderBetAutoSwitch(cardNumber) {
+        const isAuto = cardNumber === 1 ? autoMode.card1 : autoMode.card2;
+        const selector = document.getElementById('betAutoSwitch' + cardNumber);
+        if (selector) selector.classList.toggle('is-auto', isAuto);
+    }
 
-    autoToggle2.addEventListener('click', () => {
-        autoMode.card2 = !autoMode.card2;
-        autoToggle2.style.background = autoMode.card2 ? '#28a71d' : 'transparent';
-        autoToggle2.querySelector('span').style.color = autoMode.card2 ? 'white' : '#9ea0a5';
-        showToast(autoMode.card2 ? 'Auto-bet enabled' : 'Auto-bet disabled', 'success');
-    });
+    function setBetAutoMode(cardNumber, enabled) {
+        if (cardNumber === 1) autoMode.card1 = enabled;
+        else autoMode.card2 = enabled;
+        renderBetAutoSwitch(cardNumber);
+        if (enabled) showToast('Auto-bet enabled', 'success');
+        else if (cardNumber === 1 ? autoMode.card1 === false : autoMode.card2 === false) {
+            showToast('Auto-bet disabled', 'success');
+        }
+    }
+
+    document.getElementById('betToggle1').addEventListener('click', () => setBetAutoMode(1, false));
+    document.getElementById('autoToggle1').addEventListener('click', () => setBetAutoMode(1, true));
+    document.getElementById('betToggle2').addEventListener('click', () => setBetAutoMode(2, false));
+    document.getElementById('autoToggle2').addEventListener('click', () => setBetAutoMode(2, true));
+    renderBetAutoSwitch(1);
+    renderBetAutoSwitch(2);
 
     setInterval(() => {
         if (bettingAllowed && gamePhase === 'countdown') {
