@@ -46,7 +46,11 @@
         outline: 1px solid rgba(255,255,255,0.3);
         outline-offset: -2px;
         cursor: pointer;
-        transition: all 0.2s ease;
+        /* Keep betting controls visually stable during rapid countdown updates. */
+        transition: none;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        pointer-events: auto;
         color: white;
         font-weight: 800;
         flex-shrink: 0;
@@ -74,7 +78,7 @@
     }
 
     .bet-button:active {
-        transform: scale(0.98);
+        transform: none;
     }
 
     .amount-pill {
