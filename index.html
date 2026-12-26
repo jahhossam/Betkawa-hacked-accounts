@@ -2425,7 +2425,8 @@ function processRandomCashouts() {
     crashPoint = generateCrashPoint();
     
  
-            // RESET CRASH VALUE IMMEDIATELY
+            // Keep the multiplier hidden throughout the pre-round countdown.
+            crashValueEl.style.display = 'none';
             crashValueEl.innerHTML = '1.00x';
             crashValueEl.style.color = '#28a71d';
             crashValueEl.classList.remove('crashing');
@@ -2532,6 +2533,7 @@ function processRandomCashouts() {
         roundStartTime = performance.now();
         currentMultiplier = 1.00;
         gamePhase = 'running';
+        crashValueEl.style.display = 'inline-block';
         bettingAllowed = false;
         timeoutWindowActive = false;
         cashoutTriggered = false;
