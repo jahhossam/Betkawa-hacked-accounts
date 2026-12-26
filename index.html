@@ -69,7 +69,7 @@
         width: 27px;
         height: 27px;
         box-sizing: border-box;
-        border: 2px solid #141516;
+        border: 2px solid #28a71d;
         border-radius: 50%;
         overflow: hidden;
         background: #25272a;
@@ -109,17 +109,20 @@
     }
     .summary-progress-track {
         width: 100%;
-        height: 4px;
+        height: 8px;
         background: #303236;
         border-radius: 99px;
         overflow: hidden;
+        display: flex;
+        align-items: center;
     }
     .summary-progress-fill {
         width: 0%;
-        height: 100%;
+        height: 4px;
         background: #777d25;
-        border-radius: inherit;
+        border-radius: 99px;
         transition: width 420ms ease-out;
+        flex: 0 0 auto;
     }
 
     .bet-button {
