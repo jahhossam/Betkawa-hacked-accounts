@@ -3004,7 +3004,7 @@ function processRandomCashouts() {
 
     function updateAmount2() {
         let val = parseAmount(betAmountInput2.value);
-        if (isNaN(val) || val < 100) val = 100;
+        if (!Number.isFinite(val) || val < 1) val = 1;
         if (val > userBalance) val = userBalance;
         setBetAmount('card2', val);
         updateButtonState(2, val);
@@ -3030,7 +3030,7 @@ function processRandomCashouts() {
         }
         let current = getBetAmount('card2');
         let newAmount = current + delta;
-        if (newAmount < 100) newAmount = 100;
+        if (newAmount < 1) newAmount = 1;
         if (newAmount > userBalance) newAmount = userBalance;
         setBetAmount('card2', newAmount);
         updateButtonState(2, newAmount);
