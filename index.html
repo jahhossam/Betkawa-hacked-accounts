@@ -1185,7 +1185,7 @@
             <div style="flex: 0.8;">
                 <div style="background: #141516; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 2px 6px; margin-bottom: 6px;">
                     <div class="amount-pill" onclick="adjustAmount(-1000)" style="background: #2c2d30; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; cursor: pointer; font-size: 14px; flex-shrink: 0;">−</div>
-                    <input type="text" id="betAmountInput" value="1,000" class="amount-input" onblur="updateAmount()" onkeypress="if(event.key==='Enter') this.blur()" style="font-size: 16px; width: 50px;">
+                    <input type="text" id="betAmountInput" value="1,000.00" class="amount-input" onblur="updateAmount()" onkeypress="if(event.key==='Enter') this.blur()" style="font-size: 16px; width: 50px;">
                     <div class="amount-pill" onclick="adjustAmount(1000)" style="background: #2c2d30; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; cursor: pointer; font-size: 14px; flex-shrink: 0;">+</div>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
@@ -1219,7 +1219,7 @@
             <div style="flex: 0.8;">
                 <div style="background: #141516; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 2px 6px; margin-bottom: 6px;">
                     <div class="amount-pill" onclick="adjustAmount2(-1000)" style="background: #2c2d30; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; cursor: pointer; font-size: 14px; flex-shrink: 0;">−</div>
-                    <input type="text" id="betAmountInput2" value="1,000" class="amount-input" onblur="updateAmount2()" onkeypress="if(event.key==='Enter') this.blur()" style="font-size: 16px; width: 50px;">
+                    <input type="text" id="betAmountInput2" value="1,000.00" class="amount-input" onblur="updateAmount2()" onkeypress="if(event.key==='Enter') this.blur()" style="font-size: 16px; width: 50px;">
                     <div class="amount-pill" onclick="adjustAmount2(1000)" style="background: #2c2d30; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; cursor: pointer; font-size: 14px; flex-shrink: 0;">+</div>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
@@ -1920,7 +1920,9 @@ function processRandomCashouts() {
     }
 
     function parseAmount(value) {
-        return parseInt(value.replace(/,/g, '')) || 1000;
+        const cleaned = String(value).replace(/,/g, '').trim();
+        const parsed = Number.parseFloat(cleaned);
+        return Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : 1;
     }
 
     function showToast(message, type) {
@@ -2980,12 +2982,12 @@ function processRandomCashouts() {
 
     function setBetAmount(cardId, amount) {
         if (cardId === 'card1') {
-            betAmountInput.value = formatNumber(amount);
+            betAmountInput.value = formatCurrency(amount);
             if (!activeBets.some(b => b.card !== 'card1') && !pendingBets.some(b => b.card === 'card1')) {
                 betAmountDisplay.innerHTML = formatCurrency(amount) + ' UGX';
             }
         } else {
-            betAmountInput2.value = formatNumber(amount);
+            betAmountInput2.value = formatCurrency(amount);
             if (!activeBets.some(b => b.card === 'card2') && !pendingBets.some(b => b.card === 'card2')) {
                 betAmountDisplay2.innerHTML = formatCurrency(amount) + ' UGX';
             }
@@ -2994,7 +2996,7 @@ function processRandomCashouts() {
 
     function updateAmount() {
         let val = parseAmount(betAmountInput.value);
-        if (isNaN(val) || val < 100) val = 100;
+        if (!Number.isFinite(val) || val < 1) val = 1;
         if (val > userBalance) val = userBalance;
         setBetAmount('card1', val);
         updateButtonState(1, val);
@@ -3015,7 +3017,7 @@ function processRandomCashouts() {
         }
         let current = getBetAmount('card1');
         let newAmount = current + delta;
-        if (newAmount < 100) newAmount = 100;
+        if (newAmount < 1) newAmount = 1;
         if (newAmount > userBalance) newAmount = userBalance;
         setBetAmount('card1', newAmount);
         updateButtonState(1, newAmount);
