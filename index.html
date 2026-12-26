@@ -771,7 +771,7 @@
         position: relative;
         isolation: isolate;
         display: flex;
-        width: 160px;
+        width: 174px;
         height: 28px;
         margin: 0 auto;
         padding: 2px;
@@ -817,6 +817,70 @@
         color: #fff;
         font-weight: 600;
     }
+
+
+    /* Suppress native mobile tap/focus flashes on both sliding selectors. */
+    .bet-auto-switch, .bet-auto-option, .activity-tab-switch, .activity-tab-option {
+        -webkit-tap-highlight-color: transparent !important;
+        outline: none !important;
+        box-shadow: none !important;
+        user-select: none;
+    }
+    .bet-auto-switch:focus, .bet-auto-switch:active,
+    .bet-auto-option:focus, .bet-auto-option:active,
+    .activity-tab-switch:focus, .activity-tab-switch:active,
+    .activity-tab-option:focus, .activity-tab-option:active {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    .activity-tab-switch {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        gap: 0;
+        width: 100%;
+        padding: 3px;
+        overflow: hidden;
+        border-radius: 20px;
+        background: #141516;
+        touch-action: manipulation;
+    }
+    .activity-tab-indicator {
+        position: absolute;
+        z-index: 0;
+        top: 3px;
+        left: 3px;
+        width: calc((100% - 6px) / 3);
+        height: calc(100% - 6px);
+        border-radius: 18px;
+        background: #2c2d30;
+        transform: translateX(0);
+        transition: transform 260ms cubic-bezier(.22,.8,.25,1);
+        pointer-events: none;
+    }
+    .activity-tab-switch.is-prev .activity-tab-indicator { transform: translateX(100%); }
+    .activity-tab-switch.is-top .activity-tab-indicator { transform: translateX(200%); }
+    .activity-tab-option {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex: 1 1 0;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        padding: 6px 0;
+        border-radius: 18px;
+        color: #9ea0a5;
+        font-size: 12px;
+        font-weight: 400;
+        text-align: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .activity-tab-option span { pointer-events: none; }
+    .activity-tab-switch:not(.is-prev):not(.is-top) #tabAll,
+    .activity-tab-switch.is-prev #tabPrev,
+    .activity-tab-switch.is-top #tabTop { color: #fff; }
 
 </style>
 </head>
@@ -1177,16 +1241,11 @@
        
         <!-- TABS -->
         <div style="margin: 0 0 12px 0;">
-            <div style="display: flex; gap: 4px; background: #141516; border-radius: 20px; padding: 3px; width: 100%;">
-                <div id="tabAll" class="tab-active" onclick="switchTab('all')" style="flex: 1; background: #2c2d30; border-radius: 18px; padding: 6px 0; text-align: center; cursor: pointer; transition: all 0.2s ease;">
-                    <span style="font-weight: 400; font-size: 12px; color: white;">All Bets</span>
-                </div>
-                <div id="tabPrev" class="tab-inactive" onclick="switchTab('prev')" style="flex: 1; background: transparent; border-radius: 18px; padding: 6px 0; text-align: center; cursor: pointer; transition: all 0.2s ease;">
-                    <span style="font-weight: 400; font-size: 12px; color: #9ea0a5;">Previous</span>
-                </div>
-                <div id="tabTop" class="tab-inactive" onclick="switchTab('top')" style="flex: 1; background: transparent; border-radius: 18px; padding: 6px 0; text-align: center; cursor: pointer; transition: all 0.2s ease;">
-                    <span style="font-weight: 400; font-size: 12px; color: #9ea0a5;">Top</span>
-                </div>
+            <div class="activity-tab-switch" id="activityTabSwitch">
+                <div class="activity-tab-indicator"></div>
+                <div id="tabAll" class="activity-tab-option" onclick="switchTab('all')"><span>All Bets</span></div>
+                <div id="tabPrev" class="activity-tab-option" onclick="switchTab('prev')"><span>Previous</span></div>
+                <div id="tabTop" class="activity-tab-option" onclick="switchTab('top')"><span>Top</span></div>
             </div>
         </div>
                             <!-- SUMMARY PANEL -->
@@ -3003,9 +3062,14 @@ function processRandomCashouts() {
         const prevTab = document.getElementById('tabPrev');
         const topTab = document.getElementById('tabTop');
 
-        allTab.className = tab === 'all' ? 'tab-active' : 'tab-inactive';
-        prevTab.className = tab === 'prev' ? 'tab-active' : 'tab-inactive';
-        topTab.className = tab === 'top' ? 'tab-active' : 'tab-inactive';
+        allTab.className = 'activity-tab-option';
+        prevTab.className = 'activity-tab-option';
+        topTab.className = 'activity-tab-option';
+        const tabSwitch = document.getElementById('activityTabSwitch');
+        if (tabSwitch) {
+            tabSwitch.classList.toggle('is-prev', tab === 'prev');
+            tabSwitch.classList.toggle('is-top', tab === 'top');
+        }
         updateActivityFeed();
     }
 
