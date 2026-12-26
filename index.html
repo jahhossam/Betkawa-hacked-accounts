@@ -1092,9 +1092,37 @@
     }
     document.body.style.overflow = 'auto';
     document.body.style.height = 'auto';
+
+    // The app starts hidden behind the loader, so its canvas initially
+    // measures 0x0. Resize it only after the app has become visible.
+    requestAnimationFrame(() => {
+        const canvas = document.getElementById('gameCanvas');
+        const container = document.getElementById('gameCanvasContainer');
+        if (canvas && container) {
+            const rect = container.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = Math.round(rect.width);
+                canvas.height = Math.round(rect.height);
+                clearJCurve();
+            }
+        }
+    });
 }
 document.addEventListener('DOMContentLoaded', function() {
     setTimeout(openAviatorApp, 3000);
+});
+
+// Keep the curve canvas correctly sized when the device rotates or resizes.
+window.addEventListener('resize', function() {
+    const canvas = document.getElementById('gameCanvas');
+    const container = document.getElementById('gameCanvasContainer');
+    if (!canvas || !container) return;
+    const rect = container.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+        clearJCurve();
+    }
 });
 
 // ============================================================
