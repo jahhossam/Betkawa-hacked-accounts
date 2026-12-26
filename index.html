@@ -2702,8 +2702,7 @@ function processRandomCashouts() {
             crashValueEl.innerHTML = '1.00x';
             crashValueEl.style.color = '#28a71d';
             countdownBar.style.width = '0%';
-            roundProgressBar.style.width = '0%';
-
+    
             let timeLeft = 4.0;
             roundTimerEl.innerHTML = timeLeft.toFixed(1) + ' seconds to bet';
 
@@ -2872,7 +2871,6 @@ function processRandomCashouts() {
 
         const progress = Math.min(100, (elapsedSeconds / 10) * 100);
         countdownBar.style.width = progress + '%';
-        roundProgressBar.style.width = progress + '%';
 
         if (currentMultiplier >= crashPoint) {
             crashGame();
