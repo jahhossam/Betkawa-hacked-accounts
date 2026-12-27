@@ -1424,6 +1424,15 @@
     .gm-spinner-view { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
     .gm-spinner { width:29px; height:29px; border:3px solid rgba(255,255,255,.17); border-top-color:#f2f2f2; border-radius:50%; animation:gmSpin .8s linear infinite; }
     @keyframes gmSpin { to { transform:rotate(360deg); } }
+    /* Refined menu dimensions and tightly grouped Home navigation. */
+    #gameMenuOverlay { padding: 38px 25px 35px; }
+    #gameMenuCard {
+        height: calc(75vh - 20px);
+        max-height: calc(100dvh - 73px);
+    }
+    #gameMenuContent { flex: 0 1 auto; }
+    #gameMenuContent[data-loading="true"] { flex: 1 1 auto; }
+    .gm-home { margin-top: 0; }
     @media (max-height:560px) {
         #gameMenuOverlay { padding-top:34px; padding-bottom:10px; }
         #gameMenuCard { height:calc(100dvh - 44px); max-height:calc(100dvh - 44px); }
