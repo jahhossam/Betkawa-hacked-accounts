@@ -1138,17 +1138,18 @@
     }
     .activity-card > #activityContainer {
         display: block !important;
-        flex: none !important;
+        flex: 0 0 358px !important;
         width: 100% !important;
-        height: auto !important;
-        min-height: 160px !important;
-        max-height: none !important;
+        height: 358px !important;
+        min-height: 358px !important;
+        max-height: 358px !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         overscroll-behavior-y: auto !important;
         touch-action: pan-y !important;
         -webkit-overflow-scrolling: touch !important;
         scrollbar-width: none !important;
+        box-sizing: border-box !important;
     }
     #activityContainer::-webkit-scrollbar { display: none !important; }
     @media (max-height: 700px) {
@@ -1570,32 +1571,41 @@
     
 
     <script>
-  let pillViewportLocked = false;
-  function updatePillViewport() {
+  // The document scrolls normally until the activity section is reached.
+  // Inside the fixed 10-row viewport, only the pills scroll. At the bottom,
+  // block further downward chaining so the page and summary stay in place.
+  (function () {
     const list = document.getElementById('activityContainer');
-    const lip = document.getElementById('bottomLip');
     if (!list) return;
-    const rect = list.getBoundingClientRect();
-    const lipHeight = lip ? lip.getBoundingClientRect().height : 0;
-    const lockLine = window.innerHeight * 0.56;
+    let touchStartY = 0;
 
-    // Let the document move until the activity list reaches the lower part
-    // of the screen; then allocate the remaining visible space to the pills.
-    if (!pillViewportLocked && rect.top <= lockLine && rect.bottom > 0) {
-      const available = Math.max(160, Math.floor(window.innerHeight - rect.top - lipHeight - 12));
-      list.style.height = available + 'px';
-      list.style.maxHeight = available + 'px';
-      pillViewportLocked = true;
-    } else if (pillViewportLocked && rect.top > window.innerHeight * 0.66) {
-      // Once the user hands scrolling back to the page and returns upward,
-      // restore natural document flow so the upper game can scroll freely.
-      list.style.height = '';
-      list.style.maxHeight = '';
-      pillViewportLocked = false;
-    }
-  }
-  window.addEventListener('scroll', updatePillViewport, { passive: true });
-  window.addEventListener('resize', updatePillViewport, { passive: true });
+    list.addEventListener('touchstart', function (event) {
+      if (event.touches && event.touches.length) {
+        touchStartY = event.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    list.addEventListener('touchmove', function (event) {
+      if (!event.touches || !event.touches.length) return;
+      const currentY = event.touches[0].clientY;
+      const fingerDelta = currentY - touchStartY;
+      const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
+
+      // Finger moving upward at the list's bottom would otherwise scroll
+      // the document. Keep that gesture contained at the final pill.
+      if (atBottom && fingerDelta < 0) {
+        event.preventDefault();
+      }
+      touchStartY = currentY;
+    }, { passive: false });
+
+    list.addEventListener('wheel', function (event) {
+      const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
+      if (atBottom && event.deltaY > 0) {
+        event.preventDefault();
+      }
+    }, { passive: false });
+  })();
 
   function openAviatorApp() {
     const loader = document.getElementById('page4');
