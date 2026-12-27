@@ -5101,7 +5101,10 @@ window.dismissSignal = dismissSignal;
     const ussdPanel = depositBackdrop.querySelector('[data-deposit-panel="ussd"]');
     const amountInput = depositBackdrop.querySelector('.lip-amount-input');
     const submit = depositBackdrop.querySelector('.lip-deposit-submit');
-    const closeDeposit = () => depositBackdrop.classList.remove('is-open');
+    const closeDeposit = () => {
+        depositBackdrop.classList.remove('is-open');
+        lip.style.visibility = '';
+    };
     const selectDepositTab = (tab) => {
         tabs.forEach((button) => button.classList.toggle('is-active', button.dataset.depositTab === tab));
         onlinePanel.hidden = tab !== 'online';
@@ -5109,6 +5112,7 @@ window.dismissSignal = dismissSignal;
     };
     deposit.addEventListener('click', () => {
         selectDepositTab('online');
+        lip.style.visibility = 'hidden';
         depositBackdrop.classList.add('is-open');
     });
     depositBackdrop.querySelector('.lip-deposit-dismiss').addEventListener('click', closeDeposit);
