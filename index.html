@@ -94,6 +94,38 @@
         text-overflow: ellipsis;
         font-variant-numeric: tabular-nums;
     }
+    .round-summary-pill.previous-mode {
+        min-height: 76px;
+        justify-content: center;
+        align-items: center;
+        padding: 10px 13px;
+        gap: 0;
+    }
+    .round-summary-pill.previous-mode > :not(#previousRoundSummary) { display: none !important; }
+    #previousRoundSummary {
+        display: none;
+        width: 100%;
+        min-height: 54px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+    }
+    .round-summary-pill.previous-mode #previousRoundSummary { display: flex; }
+    .previous-round-label {
+        color: rgba(255,255,255,0.55);
+        font-size: 9px;
+        line-height: 1.1;
+        font-weight: 300;
+    }
+    .previous-round-value {
+        font-size: 16px;
+        line-height: 1.15;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
     .summary-bet-counter {
         color: #9ea0a5;
         font-size: 12px;
@@ -1614,6 +1646,10 @@
                                 <div class="summary-progress-track">
                                     <div id="summaryRandomProgress" class="summary-progress-fill"></div>
                                 </div>
+                                <div id="previousRoundSummary" aria-live="polite">
+                                    <span class="previous-round-label">Round Result</span>
+                                    <span id="previousRoundValue" class="previous-round-value">—</span>
+                                </div>
                             </div>
 
             <div id="activityColumnHeaders" aria-hidden="true">
@@ -1855,6 +1891,7 @@ let signalTimeout = null;
     let autoMode = { card1: false, card2: false };
     let currentTab = 'all';
     let previousRounds = [];
+    let previousCrashPoints = [];
 
     let stakers = [];
     let cashoutMultipliers = new Map();
@@ -2804,7 +2841,20 @@ function processRandomCashouts() {
         amountDisplay.innerHTML = `${formatCurrency(betAmountValue)} UGX`;
         subtext.style.display = 'none';
     }
+    function updatePreviousRoundSummary() {
+        const summaryCard = document.querySelector('.round-summary-pill');
+        const valueEl = document.getElementById('previousRoundValue');
+        if (!summaryCard || !valueEl) return;
+        const isPrevious = currentTab === 'prev';
+        summaryCard.classList.toggle('previous-mode', isPrevious);
+        if (!isPrevious) return;
+        const result = previousCrashPoints.length ? previousCrashPoints[0] : null;
+        valueEl.textContent = result === null ? '—' : result.toFixed(2) + 'x';
+        valueEl.style.color = result === null ? '#9ea0a5' : result < 2 ? '#5bc0ff' : result < 10 ? '#a855f7' : '#ff1493';
+    }
+
     function updateActivityFeed() {
+        updatePreviousRoundSummary();
         let filteredStakers = [...stakers];
         if (currentTab === 'top') {
             filteredStakers = [...stakers].sort((a, b) => b.win - a.win).slice(0, 76);
@@ -3288,7 +3338,9 @@ function processRandomCashouts() {
         updateButtonState(2, currentAmount2);
 
         previousRounds.unshift([...stakers]);
+        previousCrashPoints.unshift(Number(crashPoint.toFixed(2)));
         if (previousRounds.length > 5) previousRounds.pop();
+        if (previousCrashPoints.length > 5) previousCrashPoints.pop();
 
         updateActivityFeed();
 
