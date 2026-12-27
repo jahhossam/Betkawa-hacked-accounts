@@ -1614,7 +1614,7 @@
         <!-- Dark Overlay -->
         <div id="darkOverlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.568); z-index: 1; pointer-events: none;"></div>
         <!-- Electronic Glow Layer (above dark overlay) -->
-        <div id="glowLayer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; transition: all 0.3s ease; opacity: 0.3; mix-blend-mode: screen;"></div>
+        <div id="glowLayer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; transition: none; opacity: 0.3; mix-blend-mode: screen;"></div>
                 <!-- Canvas for J‑curve trail -->
                 <canvas id="gameCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none;"></canvas>
         <!-- Multiplier Display -->
@@ -2842,42 +2842,44 @@ function processRandomCashouts() {
         const glowLayer = document.getElementById('glowLayer');
         if (!glowLayer) return;
 
-        // Determine color based on multiplier
-        let color1, color2;
-        let intensity = Math.min(1, (multiplier - 1) / 15);
-        
-        if (multiplier < 2) {
-            // Blue glow - increased intensity
-            color1 = 'rgba(59, 130, 246, 1)';
-            color2 = 'rgba(37, 99, 235, 0)';
-        } else if (multiplier < 10) {
-            // Purple glow - increased intensity
-            color1 = 'rgba(168, 85, 247, 1)';
-            color2 = 'rgba(147, 51, 234, 0)';
+        // Keep the glow substantial and bright throughout the round.
+        // Multiplier progression changes its colour and only gently adjusts
+        // its size/intensity; crossing a colour range never resets geometry.
+        const value = Math.max(1, Number(multiplier) || 1);
+        const progress = Math.min(1, Math.log(value) / Math.log(10));
+
+        const clamp01 = (n) => Math.max(0, Math.min(1, n));
+        const smoothStep = (n) => {
+            n = clamp01(n);
+            return n * n * (3 - 2 * n);
+        };
+        const mix = (a, b, t) => Math.round(a + (b - a) * t);
+
+        // Blend blue -> purple around 2x, then purple -> pink around 10x.
+        // The overlap ranges prevent visible colour jumps at either threshold.
+        const blueToPurple = smoothStep((value - 1.5) / 1.0);
+        const purpleToPink = smoothStep((value - 8.5) / 3.0);
+        let rgb;
+        if (value < 2.5) {
+            rgb = [
+                mix(59, 168, blueToPurple),
+                mix(130, 85, blueToPurple),
+                mix(246, 247, blueToPurple)
+            ];
         } else {
-            // Pink/Red glow - minimized size
-            color1 = 'rgba(236, 72, 153, 0.8)';
-            color2 = 'rgba(219, 39, 119, 0)';
+            rgb = [
+                mix(168, 236, purpleToPink),
+                mix(85, 72, purpleToPink),
+                mix(247, 153, purpleToPink)
+            ];
         }
 
-        // Different glow sizes for different colors
-        let glowIntensity, glowSize;
-        
-        if (multiplier < 2) {
-            // Blue - larger
-            glowIntensity = 0.8 + intensity * 0.2;
-            glowSize = 35 + intensity * 40;
-        } else if (multiplier < 10) {
-            // Purple - medium
-            glowIntensity = 0.8 + intensity * 0.2;
-            glowSize = 30 + intensity * 35;
-        } else {
-            // Pink - smaller
-            glowIntensity = 0.7 + intensity * 0.3;
-            glowSize = 20 + intensity * 25;
-        }
-        
-        // Soft horizontal elliptical ambient glow, fading outward.
+        // Broad, strong ambient glow with restrained growth and no threshold reset.
+        const glowSize = 60 + progress * 7;
+        const glowIntensity = 0.82 + progress * 0.08;
+        const color1 = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 1)`;
+        const color2 = `rgba(${mix(rgb[0], 0, 0.12)}, ${mix(rgb[1], 0, 0.12)}, ${mix(rgb[2], 0, 0.12)}, 0)`;
+
         glowLayer.style.background = `
             radial-gradient(ellipse 115% 85% at 50% 50%, ${color1} 0%, ${color2} ${glowSize}%, transparent 100%)
         `;
@@ -2893,8 +2895,8 @@ function processRandomCashouts() {
         glowLayer.style.top = '0';
         glowLayer.style.left = '0';
         glowLayer.style.pointerEvents = 'none';
-        
-        // Keep multiplier glyphs pure white; radial glow remains on its own layer.
+
+        // The multiplier glyphs remain pure white; the ambient glow is separate.
         const crashValue = document.getElementById('crashValue');
         if (crashValue) crashValue.style.textShadow = 'none';
     }
