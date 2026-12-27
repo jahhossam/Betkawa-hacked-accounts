@@ -180,15 +180,32 @@
         height: 100%;
         min-width: 0;
         border: 0;
+        border-radius: 24px;
         padding: 0 2px;
-        color: rgba(255,255,255,0.72);
-        font: 400 10px/1 'Inter', sans-serif;
+        color: rgba(255,255,255,0.78);
+        font: 500 10px/1 'Inter', sans-serif;
         white-space: nowrap;
-        background: transparent;
+        background: transparent !important;
+        box-shadow: none !important;
+        outline: none !important;
+        appearance: none;
+        -webkit-appearance: none;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
         cursor: pointer;
     }
-    .top-slider button.is-selected { color: #fff; font-weight: 600; }
-    .top-slider button:focus, .top-slider button:active { outline: none; }
+    .top-slider button.is-selected {
+        color: #fff;
+        font-weight: 500;
+    }
+    .top-slider button:focus,
+    .top-slider button:focus-visible,
+    .top-slider button:active {
+        outline: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
 
     .summary-bet-counter {
         color: #9ea0a5;
@@ -2976,11 +2993,21 @@ function processRandomCashouts() {
         const periodIndex = ['day','month','year'].indexOf(topPeriodSelection);
         const metricSlider = document.getElementById('topMetricSlider');
         const periodSlider = document.getElementById('topPeriodSlider');
-        if (metricSlider) metricSlider.querySelector('.top-slider-indicator').style.transform = 'translateX(' + metricIndex * 100 + '%)';
-        if (periodSlider) periodSlider.querySelector('.top-slider-indicator').style.transform = 'translateX(' + periodIndex * 100 + '%)';
+        const moveIndicator = (slider, index) => {
+            if (!slider) return;
+            const indicator = slider.querySelector('.top-slider-indicator');
+            if (!indicator || indicator.dataset.selectedIndex === String(index)) return;
+            indicator.style.transform = 'translateX(' + index * 100 + '%)';
+            indicator.dataset.selectedIndex = String(index);
+        };
+        moveIndicator(metricSlider, metricIndex);
+        moveIndicator(periodSlider, periodIndex);
         document.querySelectorAll('.top-slider button[data-filter]').forEach(option => {
             const selected = option.dataset.filter === 'metric' ? topMetricSelection : topPeriodSelection;
-            option.classList.toggle('is-selected', option.dataset.value === selected);
+            const shouldSelect = option.dataset.value === selected;
+            if (option.classList.contains('is-selected') !== shouldSelect) {
+                option.classList.toggle('is-selected', shouldSelect);
+            }
         });
     }
 
