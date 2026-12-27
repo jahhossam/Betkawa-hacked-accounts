@@ -1958,9 +1958,9 @@
             <!-- COUNTDOWN STATS - MOVED OUTSIDE OVERLAY SO IT PERSISTS -->
             <div id="countdownStats" style="position: absolute; bottom: 5px; right: 7px; display: none; z-index: 11;">
                 <div style="display: flex; align-items: center; gap: 2px; background: #2c2d30; border-radius: 16px; padding: 4px 10px;">
-                    <img id="pfp1" src="pfp1.png" alt="PFP" style="width: 25px; height: 25px; border-radius: 50%; border: 1px solid #0bdf15; margin-left: -3px; object-fit: cover;">
-                    <img id="pfp2" src="pfp2.png" alt="PFP" style="width: 25px; height: 25px; border-radius: 50%; border: 1px solid #0fe708; margin-left: -3px; object-fit: cover;">
-                    <img id="pfp3" src="pfp3.png" alt="PFP" style="width: 25px; height: 25px; border-radius: 50%; border: 1px solid #6bcf07; margin-left: -3px; object-fit: cover;">
+                    <img id="pfp1" src="assets/Newbottompill1.jpg" alt="PFP" style="width: 25px; height: 25px; border-radius: 50%; border: 1px solid #0bdf15; margin-left: -3px; object-fit: cover;">
+                    <img id="pfp2" src="assets/Newbottompill2.jpg" alt="PFP" style="width: 25px; height: 25px; border-radius: 50%; border: 1px solid #0fe708; margin-left: -3px; object-fit: cover;">
+                    <img id="pfp3" src="assets/Newbottompill3.jpg" alt="PFP" style="width: 25px; height: 25px; border-radius: 50%; border: 1px solid #6bcf07; margin-left: -3px; object-fit: cover;">
                     <span id="countdownBetCount" style="color: #ffffff; font-size: 11px; font-weight: 400; margin-left: 2px;">0</span>
                 </div>
             </div>
@@ -2052,9 +2052,9 @@
                             <div class="round-summary-pill">
                                 <div class="summary-top-row">
                                     <div class="summary-pfps">
-                                        <div class="summary-pfp"><img id="summaryPfp1" src="assets/bottompill1.jpg" alt="PFP"></div>
-                                        <div class="summary-pfp"><img id="summaryPfp2" src="assets/bottompill2.jpg" alt="PFP"></div>
-                                        <div class="summary-pfp"><img id="summaryPfp3" src="assets/bottompill3.jpg" alt="PFP"></div>
+                                        <div class="summary-pfp"><img id="summaryPfp1" src="assets/Newbottompill1.jpg" alt="PFP"></div>
+                                        <div class="summary-pfp"><img id="summaryPfp2" src="assets/Newbottompill2.jpg" alt="PFP"></div>
+                                        <div class="summary-pfp"><img id="summaryPfp3" src="assets/Newbottompill3.jpg" alt="PFP"></div>
                                     </div>
                                     <div id="totalPayout" class="total-win-value summary-total-amount">0.00</div>
                                 </div>
@@ -2727,57 +2727,18 @@ let signalTimeout = null;
 }
 
 // ============================================================
-// BOTTOM PLAYER + TOTAL-WIN AVATAR POOL
-// One shuffled bag is shared by the staker pills and summary PFPs.
-// Each available JPG is used once before the pool is reshuffled.
+// SHARED PFP IMAGE POOL
+// Every PFP source uses the 68 Newbottompill JPGs.
+// Each PFP is selected randomly; repeats are allowed.
 // ============================================================
-const bottomPillInitialNumbers = [
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
-    14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
-    26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
-];
-const bottomPillFutureNumbers = Array.from({ length: 30 }, (_, index) => index + 41);
-let bottomPillAvailableImages = bottomPillInitialNumbers.map(number => `assets/bottompill${number}.jpg`);
-let bottomPillImageQueue = shuffleBottomPillImages([...bottomPillAvailableImages]);
-let bottomPillLastImage = null;
-
-function shuffleBottomPillImages(images) {
-    for (let i = images.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [images[i], images[j]] = [images[j], images[i]];
-    }
-    return images;
-}
-
-function addAvailableBottomPillImages(images) {
-    const additions = images.filter(path => !bottomPillAvailableImages.includes(path));
-    if (!additions.length) return;
-    bottomPillAvailableImages.push(...additions);
-    bottomPillImageQueue.push(...additions);
-    shuffleBottomPillImages(bottomPillImageQueue);
-}
+const bottomPillAvailableImages = Array.from(
+    { length: 68 },
+    (_, index) => `assets/Newbottompill${index + 1}.jpg`
+);
 
 function getNextBottomPillImage() {
-    if (!bottomPillImageQueue.length) {
-        bottomPillImageQueue = shuffleBottomPillImages([...bottomPillAvailableImages]);
-        if (bottomPillImageQueue.length > 1 && bottomPillImageQueue[0] === bottomPillLastImage) {
-            [bottomPillImageQueue[0], bottomPillImageQueue[1]] = [bottomPillImageQueue[1], bottomPillImageQueue[0]];
-        }
-    }
-    const nextImage = bottomPillImageQueue.shift();
-    bottomPillLastImage = nextImage;
-    return nextImage;
+    return bottomPillAvailableImages[Math.floor(Math.random() * bottomPillAvailableImages.length)];
 }
-
-// Check reserved 41-70 JPG paths. Missing files are ignored until uploaded;
-// once present on a later session, they join the same no-repeat rotation.
-bottomPillFutureNumbers.forEach(number => {
-    const path = `assets/bottompill${number}.jpg`;
-    const probe = new Image();
-    probe.onload = () => addAvailableBottomPillImages([path]);
-    probe.onerror = () => {};
-    probe.src = path;
-});
 
 function generateStakersForRound() {
         const newStakers = [];
@@ -3648,12 +3609,7 @@ function processRandomCashouts() {
             // ============================================================
             // COUNTDOWN STATS PFPS - ROTATE IMAGES
             // ============================================================
-            const pfpImages = [
-                'assets/pfp1.png', 'assets/pfp2.png', 'assets/pfp3.png',
-                'assets/pfp4.png', 'assets/pfp5.png', 'assets/pfp6.png',
-                'assets/pfp7.png', 'assets/pfp8.png', 'assets/pfp9.png',
-                'assets/pfp10.png'
-            ];
+            const pfpImages = bottomPillAvailableImages;
             
             const pfp1 = document.getElementById('pfp1');
             const pfp2 = document.getElementById('pfp2');
