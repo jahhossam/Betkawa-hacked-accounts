@@ -1170,6 +1170,30 @@
         background: #272727 !important;
     }
 
+
+    /* Native sticky stack: fixed header, second bet card, activity tabs, summary. */
+    .game-lower-dock > .lower-bet-card {
+        position: -webkit-sticky !important;
+        position: sticky !important;
+        top: var(--sticky-header-bottom, 38px) !important;
+        z-index: 95 !important;
+        align-self: stretch;
+    }
+    .game-lower-dock > .activity-card > div:first-child {
+        position: -webkit-sticky !important;
+        position: sticky !important;
+        top: var(--sticky-tabs-top, 220px) !important;
+        z-index: 94 !important;
+        background: #1b1c1d !important;
+    }
+    .game-lower-dock > .activity-card > .round-summary-pill {
+        position: -webkit-sticky !important;
+        position: sticky !important;
+        top: var(--sticky-summary-top, 280px) !important;
+        z-index: 93 !important;
+        background: #141516 !important;
+    }
+
     /* Preserve the header's original 38px net space in the document flow. */
     .app > #multiplierRibbon {
         margin-top: 38px !important;
@@ -1635,9 +1659,47 @@
     document.body.style.overflow = 'auto';
     document.body.style.height = 'auto';
 
-    // The app starts hidden behind the loader, so its canvas initially
-    // measures 0x0. Resize it only after the app has become visible.
+    // Measure the sticky stack after the app becomes visible. This only
+    // updates CSS offsets; native browser scrolling remains untouched.
+    const syncStickyStack = () => {
+        const header = appContainer && appContainer.querySelector('.header-container');
+        const betCard = appContainer && appContainer.querySelector('.game-lower-dock > .lower-bet-card');
+        const activity = appContainer && appContainer.querySelector('.game-lower-dock > .activity-card');
+        const tabs = activity && activity.querySelector(':scope > div:first-child');
+        const summary = activity && activity.querySelector(':scope > .round-summary-pill');
+        if (!header || !betCard || !activity || !tabs || !summary) return;
+
+        const headerBottom = Math.max(0, header.getBoundingClientRect().bottom);
+        const betStyle = getComputedStyle(betCard);
+        const activityStyle = getComputedStyle(activity);
+        const tabsStyle = getComputedStyle(tabs);
+        const tabsOuterHeight = tabs.getBoundingClientRect().height +
+            (parseFloat(tabsStyle.marginTop) || 0) +
+            (parseFloat(tabsStyle.marginBottom) || 0);
+        const tabsTop = headerBottom +
+            betCard.getBoundingClientRect().height +
+            (parseFloat(betStyle.marginBottom) || 0) +
+            (parseFloat(activityStyle.marginTop) || 0) +
+            (parseFloat(activityStyle.paddingTop) || 0);
+
+        document.documentElement.style.setProperty('--sticky-header-bottom', headerBottom + 'px');
+        document.documentElement.style.setProperty('--sticky-tabs-top', tabsTop + 'px');
+        document.documentElement.style.setProperty('--sticky-summary-top', (tabsTop + tabsOuterHeight) + 'px');
+    };
+
     requestAnimationFrame(() => {
+        syncStickyStack();
+        if (window.ResizeObserver && !window.__betkawaStickyObserver) {
+            window.__betkawaStickyObserver = new ResizeObserver(syncStickyStack);
+            ['.header-container', '.game-lower-dock > .lower-bet-card',
+             '.game-lower-dock > .activity-card > div:first-child']
+                .forEach(selector => {
+                    const element = appContainer && appContainer.querySelector(selector);
+                    if (element) window.__betkawaStickyObserver.observe(element);
+                });
+        }
+        window.addEventListener('resize', syncStickyStack, { passive: true });
+
         const canvas = document.getElementById('gameCanvas');
         const container = document.getElementById('gameCanvasContainer');
         if (canvas && container) {
