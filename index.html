@@ -4028,7 +4028,8 @@ window.dismissSignal = dismissSignal;
         }
 
         function alignAtWall(limit) {
-            if (window.scrollY < limit) window.scrollTo(0, limit);
+            // Correct an overshoot only; never push the page forward toward the wall.
+            if (window.scrollY > limit + 0.5) window.scrollTo(0, limit);
         }
 
         let lastTouchY = null;
