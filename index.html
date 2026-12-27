@@ -1925,28 +1925,27 @@ window.addEventListener('resize', function() {
         return Math.floor(Math.random() * (max - min + 1) + min);
     }
 
-    let summaryProgressTimer = null;
-    let summaryProgressValue = 0;
+    let summaryProgressStartingCount = 0;
+    function updateSummaryProgressFromBetCount() {
+        const fill = document.getElementById('summaryRandomProgress');
+        const countEl = document.getElementById('countdownBetCount');
+        if (!fill || !countEl || summaryProgressStartingCount <= 0) return;
+        const currentCount = parseInt(countEl.textContent.replace(/[^0-9]/g, ''), 10) || 0;
+        const progress = Math.max(0, Math.min(100,
+            ((summaryProgressStartingCount - currentCount) / summaryProgressStartingCount) * 100
+        ));
+        fill.style.width = progress.toFixed(2) + '%';
+    }
     function startSummaryProgress() {
-        if (summaryProgressTimer) clearTimeout(summaryProgressTimer);
-        summaryProgressValue = 0;
+        const countEl = document.getElementById('countdownBetCount');
+        summaryProgressStartingCount = countEl
+            ? (parseInt(countEl.textContent.replace(/[^0-9]/g, ''), 10) || 0)
+            : 0;
         const fill = document.getElementById('summaryRandomProgress');
         if (fill) fill.style.width = '0%';
-        const advance = () => {
-            if (gamePhase !== 'running' || summaryProgressValue >= 100) {
-                summaryProgressTimer = null;
-                return;
-            }
-            // Independent of crash point: small, irregular increments with changing pauses.
-            summaryProgressValue = Math.min(100, summaryProgressValue + (0.18 + Math.random() * 0.62));
-            if (fill) fill.style.width = summaryProgressValue.toFixed(2) + '%';
-            summaryProgressTimer = setTimeout(advance, 260 + Math.random() * 820);
-        };
-        summaryProgressTimer = setTimeout(advance, 350 + Math.random() * 650);
     }
     function stopSummaryProgress() {
-        if (summaryProgressTimer) clearTimeout(summaryProgressTimer);
-        summaryProgressTimer = null;
+        // Progress is intentionally frozen at the last counter-derived value when the round ends.
     }
 
     function startTotalWinClimbing() {
@@ -3364,6 +3363,7 @@ function processRandomCashouts() {
                 }
                 remainingBetCount = Math.max(93, remainingBetCount - (Math.floor(Math.random() * 31) + 5));
                 countdownBetCountEl.textContent = remainingBetCount.toLocaleString();
+                updateSummaryProgressFromBetCount();
                 if (remainingBetCount === 93) {
                     clearInterval(roundBetCountInterval);
                     roundBetCountInterval = null;
