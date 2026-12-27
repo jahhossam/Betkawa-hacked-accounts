@@ -2041,6 +2041,89 @@ window.addEventListener('resize', function() {
         }, delay);
     }
 
+    function simulateMissedBackgroundRounds(firstCountdownAt, now) {
+        // Fast-forward only rounds whose scheduled timeline elapsed while the page was suspended.
+        // This deliberately avoids replaying every animation or invoking crash side effects
+        // for rounds that were never visible.
+        let countdownAt = firstCountdownAt;
+        let nextCrashPoint = null;
+        let simulatedCrashPoints = [];
+        let target = null;
+        let safety = 0;
+
+        while (safety++ < 10000) {
+            const point = nextCrashPoint === null ? generateCrashPoint() : nextCrashPoint;
+            const launchAt = countdownAt + 5000;
+            const crashAt = launchAt +
+                (Math.log(Math.max(1, point)) / GROWTH_CONSTANT) * 1000;
+            const nextCountdownAt = crashAt + FLY_AWAY_DURATION;
+
+            if (now < launchAt) {
+                target = { phase: 'countdown', countdownAt, launchAt, crashAt, point };
+                break;
+            }
+            if (now < crashAt) {
+                target = { phase: 'running', countdownAt, launchAt, crashAt, point };
+                break;
+            }
+            if (now < nextCountdownAt) {
+                target = { phase: 'crashed', countdownAt, launchAt, crashAt, point };
+                break;
+            }
+
+            simulatedCrashPoints.push(Number(point.toFixed(2)));
+            countdownAt = nextCountdownAt;
+            nextCrashPoint = null;
+        }
+
+        if (!target) {
+            // Safety cap: preserve a valid next countdown rather than looping indefinitely.
+            target = {
+                phase: 'countdown',
+                countdownAt: now,
+                launchAt: now + 5000,
+                crashAt: now + 5000,
+                point: generateCrashPoint()
+            };
+        }
+
+        simulatedCrashPoints.forEach(point => {
+            recentCrashHistory.push(point);
+            if (recentCrashHistory.length > 12) recentCrashHistory.shift();
+            previousCrashPoints.unshift(point);
+            if (previousCrashPoints.length > 5) previousCrashPoints.pop();
+        });
+        if (simulatedCrashPoints.length) updateMultiplierRibbon();
+
+        return { ...target, simulatedCount: simulatedCrashPoints.length };
+    }
+
+    function restoreBackgroundSimulation(target) {
+        // Rebuild the current phase using the normal game entry points and the
+        // exact scheduled timestamps produced by the fast-forward calculation.
+        startCountdown(target.countdownAt, target.point);
+
+        if (target.phase === 'countdown') return;
+
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+        gameClock.countdownClosedAt = gameClock.countdownDeadline;
+        bettingAllowed = false;
+        timeoutWindowActive = true;
+        startCrashRound();
+
+        if (target.phase === 'crashed') {
+            currentMultiplier = crashPoint;
+            crashGame();
+        } else {
+            const elapsedSeconds = Math.max(0, (getGameClockNow() - gameClock.roundStartedAt) / 1000);
+            currentMultiplier = calculateMultiplierAtTime(elapsedSeconds);
+            updateMultiplier(performance.now());
+        }
+    }
+
     function completeCrashTransition() {
         if (gamePhase !== 'crashed' || gameClock.transitionCompleted) return;
         gameClock.transitionCompleted = true;
@@ -2053,8 +2136,15 @@ window.addEventListener('resize', function() {
         const overlay = document.getElementById('countdownOverlay');
         if (overlay) overlay.style.display = 'none';
         resetAircraft();
-        processPendingBets();
-        startCountdown();
+
+        const now = getGameClockNow();
+        const scheduledNextCountdownAt = gameClock.nextRoundAt || now;
+        const target = simulateMissedBackgroundRounds(scheduledNextCountdownAt, now);
+
+        if (target.phase === 'countdown') {
+            processPendingBets();
+        }
+        restoreBackgroundSimulation(target);
     }
 
     function reconcileGameAfterBackground() {
@@ -3353,10 +3443,10 @@ function processRandomCashouts() {
         }
     }
 
-    function startCountdown() {
+    function startCountdown(scheduledStartAt = getGameClockNow(), preGeneratedCrashPoint = null) {
         (function() {
               // Generate crash point early so signal is ready
-    crashPoint = generateCrashPoint();
+    crashPoint = preGeneratedCrashPoint === null ? generateCrashPoint() : preGeneratedCrashPoint;
     
  
             // Keep the multiplier hidden throughout the pre-round countdown.
@@ -3374,7 +3464,7 @@ function processRandomCashouts() {
             if (totalWinUpdateInterval) clearInterval(totalWinUpdateInterval);
 
             gamePhase = 'countdown';
-            gameClock.countdownStartedAt = getGameClockNow();
+            gameClock.countdownStartedAt = scheduledStartAt;
             gameClock.countdownDeadline = gameClock.countdownStartedAt + 4000;
             gameClock.roundLaunchAt = gameClock.countdownDeadline + 1000;
             gameClock.countdownClosedAt = null;
