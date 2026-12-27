@@ -2904,6 +2904,7 @@ function processRandomCashouts() {
     function resetGlow() {
         const glowLayer = document.getElementById('glowLayer');
         if (!glowLayer) return;
+        glowLayer.style.transition = 'none';
         glowLayer.style.background = 'transparent';
         glowLayer.style.opacity = '0';
         glowLayer.style.boxShadow = 'none';
@@ -2914,7 +2915,16 @@ function processRandomCashouts() {
         // Keep multiplier glyphs free of text shadow in every glow state.
         const crashValue = document.getElementById('crashValue');
         if (crashValue) crashValue.style.textShadow = 'none';
-    
+    }
+
+    function fadeGlowOut() {
+        const glowLayer = document.getElementById('glowLayer');
+        if (!glowLayer) return;
+        // Preserve the last in-flight glow frame and fade only its opacity.
+        glowLayer.style.transition = 'none';
+        void glowLayer.offsetWidth;
+        glowLayer.style.transition = 'opacity 700ms ease-out';
+        glowLayer.style.opacity = '0';
     }
 
     function updateButtonState(cardNumber, betAmountValue) {
@@ -3461,7 +3471,7 @@ function processRandomCashouts() {
         stopSummaryProgress();
 
         gamePhase = 'crashed';
-        resetGlow();
+        fadeGlowOut();
 
         // Stop flight and start fly-away
         isFlying = false;
