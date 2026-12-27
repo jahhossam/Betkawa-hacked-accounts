@@ -1346,8 +1346,11 @@
         overflow: visible !important;
     }
     .game-lower-dock {
-        position: relative !important;
-        top: auto !important;
+        /* Native two-stage scroll wall: pin the lower dock when Bet Card 2
+           reaches the fixed header's lower edge (header top -22px + 60px). */
+        position: -webkit-sticky !important;
+        position: sticky !important;
+        top: 38px !important;
         z-index: 10 !important;
         display: block !important;
         width: 100% !important;
@@ -1385,7 +1388,7 @@
         max-height: 428px !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
-        overscroll-behavior-y: auto !important;
+        overscroll-behavior-y: contain !important;
         touch-action: pan-y !important;
         -webkit-overflow-scrolling: touch !important;
         scrollbar-width: none !important;
@@ -2119,41 +2122,7 @@
     
 
     <script>
-  // The document scrolls normally until the activity section is reached.
-  // Inside the fixed 10-row viewport, only the pills scroll. At the bottom,
-  // block further downward chaining so the page and summary stay in place.
-  (function () {
-    const list = document.getElementById('activityContainer');
-    if (!list) return;
-    let touchStartY = 0;
-
-    list.addEventListener('touchstart', function (event) {
-      if (event.touches && event.touches.length) {
-        touchStartY = event.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    list.addEventListener('touchmove', function (event) {
-      if (!event.touches || !event.touches.length) return;
-      const currentY = event.touches[0].clientY;
-      const fingerDelta = currentY - touchStartY;
-      const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
-
-      // Finger moving upward at the list's bottom would otherwise scroll
-      // the document. Keep that gesture contained at the final pill.
-      if (atBottom && fingerDelta < 0) {
-        event.preventDefault();
-      }
-      touchStartY = currentY;
-    }, { passive: false });
-
-    list.addEventListener('wheel', function (event) {
-      const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
-      if (atBottom && event.deltaY > 0) {
-        event.preventDefault();
-      }
-    }, { passive: false });
-  })();
+  // Native CSS scrolling handles the page-to-pill handoff; no touch/wheel interception.
 
   function openAviatorApp() {
     const loader = document.getElementById('page4');
