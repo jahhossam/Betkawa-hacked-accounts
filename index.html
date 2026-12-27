@@ -2016,17 +2016,20 @@ window.addEventListener('resize', function() {
     }
 
     function closeCountdownAndScheduleLaunch() {
-        if (gamePhase !== 'countdown' || gameClock.countdownClosedAt) return;
-        gameClock.countdownClosedAt = gameClock.countdownDeadline;
-        bettingAllowed = false;
-        timeoutWindowActive = true;
-        roundTimerEl.innerHTML = 'Bets closed!';
-        hideCountdownOverlay();
-        enableBetButtons(false);
+        if (gamePhase !== 'countdown') return;
+        if (!gameClock.countdownClosedAt) {
+            gameClock.countdownClosedAt = gameClock.countdownDeadline;
+            bettingAllowed = false;
+            timeoutWindowActive = true;
+            roundTimerEl.innerHTML = 'Bets closed!';
+            hideCountdownOverlay();
+            enableBetButtons(false);
+        }
         if (countdownInterval) {
             clearInterval(countdownInterval);
             countdownInterval = null;
         }
+        // Re-arm the launch timer on foreground return if Android throttled the old one.
         const delay = Math.max(0, (gameClock.roundLaunchAt || getGameClockNow()) - getGameClockNow());
         if (roundDelayTimeout) clearTimeout(roundDelayTimeout);
         roundDelayTimeout = setTimeout(() => {
@@ -3683,7 +3686,7 @@ function processRandomCashouts() {
         stopSummaryProgress();
 
         gamePhase = 'crashed';
-        gameClock.crashTransitionStartedAt = getGameClockNow();
+        gameClock.crashTransitionStartedAt = gameClock.crashDeadline || getGameClockNow();
         gameClock.nextRoundAt = gameClock.crashTransitionStartedAt + FLY_AWAY_DURATION;
         gameClock.transitionCompleted = false;
         fadeGlowOut();
