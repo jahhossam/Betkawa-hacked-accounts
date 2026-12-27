@@ -1441,6 +1441,21 @@
         .gm-home { min-height:42px; flex-basis:42px; }
     }
 
+
+    /* Final width/height refinement; keep these overrides after responsive rules. */
+    #gameMenuOverlay { padding-left: 35px; padding-right: 35px; }
+    #gameMenuCard {
+        height: calc(75vh - 22px);
+        max-height: calc(100dvh - 75px);
+    }
+    @media (max-height:560px) {
+        #gameMenuOverlay { padding-left: 35px; padding-right: 35px; }
+        #gameMenuCard {
+            height: calc(100dvh - 46px);
+            max-height: calc(100dvh - 46px);
+        }
+    }
+
 </style>
 </head>
 <body>
