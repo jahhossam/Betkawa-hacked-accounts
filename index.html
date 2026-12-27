@@ -696,7 +696,7 @@
     }
 
     /* Restore visibility of all UI elements */
-    .app > div:not(#gameCanvasContainer):not(.header-container) {
+    .app > div:not(#gameCanvasContainer):not(.header-container):not(.game-lower-dock) {
         display: block !important;
         visibility: visible !important;
         opacity: 1 !important;
@@ -1037,16 +1037,18 @@
         overflow: visible !important;
     }
     .game-lower-dock {
-        position: sticky;
-        top: 0;
-        z-index: 200;
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        height: 100vh;
-        height: 100dvh;
-        min-height: 0;
-        overflow: hidden;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 200 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        max-height: 100vh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
         background: #0d0d0d;
     }
     .game-lower-dock > .lower-bet-card {
