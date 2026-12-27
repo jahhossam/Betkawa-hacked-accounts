@@ -1159,6 +1159,16 @@
         }
     }
 
+    /* Keep the original live header card pinned to the top during page scroll. */
+    .app > .header-container {
+        position: -webkit-sticky !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 2147483646 !important;
+        align-self: flex-start !important;
+        background: #272727 !important;
+    }
+
 </style>
 </head>
 <body>
