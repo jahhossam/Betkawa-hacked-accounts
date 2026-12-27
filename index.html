@@ -1014,45 +1014,53 @@
     .staker-pill-multiplier { font-size: 10px !important; font-weight: 600 !important; text-shadow: 0 0 7px currentColor; }
     .staker-win-item { margin-left: 0; text-align: right !important; }
 
-    /* Fixed game viewport: only the player-pill list may scroll. */
+    /* Two-stage layout: page scrolls to the lower game dock, then pills scroll alone. */
     html, body {
         width: 100%;
-        height: 100%;
-        min-height: 0;
-        overflow: hidden !important;
-        overscroll-behavior: none;
+        min-height: 100%;
+        height: auto;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        overscroll-behavior-y: contain;
     }
     body {
-        position: fixed;
-        inset: 0;
-        height: 100dvh !important;
-        min-height: 0 !important;
-        touch-action: pan-x;
+        position: static !important;
+        touch-action: pan-y;
     }
     .app {
-        display: flex !important;
-        flex-direction: column !important;
+        display: block !important;
         width: 100% !important;
-        height: 100dvh !important;
-        min-height: 0 !important;
-        max-height: 100dvh !important;
+        height: auto !important;
+        min-height: 100vh !important;
+        max-height: none !important;
         padding-bottom: 0 !important;
-        overflow: hidden !important;
+        overflow: visible !important;
     }
-    .app > .header-container,
-    .app > #multiplierRibbon,
-    .app > #gameCanvasContainer,
-    .app > div[style*="background: #1b1c1d"]:not(.activity-card) {
+    .game-lower-dock {
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        background: #0d0d0d;
+    }
+    .game-lower-dock > .lower-bet-card {
         flex: 0 0 auto !important;
     }
-    .app > .activity-card {
+    .game-lower-dock > .activity-card {
         flex: 1 1 0 !important;
         min-height: 0 !important;
         max-height: none !important;
         overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
-        margin-bottom: 8px !important;
+        margin-top: 4px !important;
+        margin-bottom: 0 !important;
     }
     .activity-card > div:first-child,
     .activity-card > .round-summary-pill {
@@ -1069,8 +1077,14 @@
         touch-action: pan-y !important;
         -webkit-overflow-scrolling: touch !important;
     }
-    .activity-card > #activityContainer + div {
+    .game-lower-dock .activity-card > #activityContainer + div {
         display: none !important;
+    }
+    @media (max-height: 700px) {
+        .game-lower-dock > .lower-bet-card {
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+        }
     }
 
 </style>
@@ -1394,8 +1408,9 @@
         </div>
     </div>
 
+       <div class="game-lower-dock">
        <!-- BET CARD 2 -->
-       <div style="background: #1b1c1d; margin: 0 4px 8px 4px; padding: 6px 8px; border-radius: 12px; position: relative;">
+       <div class="lower-bet-card" style="background: #1b1c1d; margin: 0 4px 8px 4px; padding: 6px 8px; border-radius: 12px; position: relative;">
         <div style="position: absolute; top: 8px; right: 8px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ea0a5" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" /><line x1="9" y1="4" x2="9" y2="20" /><line x1="15" y1="4" x2="15" y2="20" /></svg>
         </div>
@@ -1460,9 +1475,13 @@
 
             <!-- STAKER SCOREBOARD -->
     <div id="activityContainer" style="margin: 0; background: #1b1c1d; border-radius: 8px; padding: 4px;"></div>
+       </div>
+       </div>
+
+
 
     <!-- FOOTER -->
-    <div style="margin: 24px 16px 20px 16px; display: flex; justify-content: space-between;">
+    <div class="game-footer" style="display: none; margin: 24px 16px 20px 16px; justify-content: space-between;">
         <div style="display: flex; align-items: center; gap: 6px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <path d="M12 2L3 7L4 15L12 22L20 15L21 7L12 2Z" stroke="#9ea0a5" stroke-width="1.5" />
