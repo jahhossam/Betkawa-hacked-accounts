@@ -1524,10 +1524,6 @@
       list.style.height = '';
       list.style.maxHeight = '';
       pillViewportLocked = false;
-    } else if (pillViewportLocked) {
-      const available = Math.max(160, Math.floor(window.innerHeight - rect.top - lipHeight - 12));
-      list.style.height = available + 'px';
-      list.style.maxHeight = available + 'px';
     }
   }
   window.addEventListener('scroll', updatePillViewport, { passive: true });
