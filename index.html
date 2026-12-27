@@ -1207,7 +1207,7 @@
         overflow: hidden !important;
         background: #0d0d0d !important;
     }
-    .app > .main-game-scroll {
+    .app > div.main-game-scroll:not(#gameCanvasContainer):not(.header-container):not(.game-lower-dock) {
         position: absolute !important;
         top: var(--game-header-bottom) !important;
         right: 0 !important;
