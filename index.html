@@ -2553,12 +2553,32 @@ function processRandomCashouts() {
     }
 
     function updateMultiplierRibbon() {
-        // Ensure we have enough items to fill the ribbon
-        while (recentCrashHistory.length < 10) {
-            recentCrashHistory.push(parseFloat((1 + Math.random() * 3).toFixed(2)));
+        // Render only actual history entries; never pad the ribbon with random odds.
+        const values = recentCrashHistory.slice(-8).reverse();
+        if (!values.length) {
+            multiplierRibbon.innerHTML = '';
+            return;
         }
-        
-        const items = recentCrashHistory.slice(-10).reverse().map(val => {
+
+        const measureCanvas = document.createElement('canvas');
+        const measureContext = measureCanvas.getContext('2d');
+        if (measureContext) measureContext.font = '400 13px Roboto, sans-serif';
+        const widestLabel = values.reduce((widest, val) => {
+            const label = val.toFixed(2) + 'x';
+            const width = measureContext
+                ? measureContext.measureText(label).width
+                : label.length * 7.2;
+            return Math.max(widest, width);
+        }, 0);
+
+        // Prefer eight columns; use seven when the widest current label needs more room.
+        const availableWidth = multiplierRibbon.clientWidth || multiplierRibbon.getBoundingClientRect().width;
+        const visibleCount = values.length >= 8 && availableWidth / 8 < widestLabel + 4
+            ? 7
+            : Math.min(8, values.length);
+        const visibleValues = values.slice(0, visibleCount);
+
+        const items = visibleValues.map(val => {
             let color;
             let glowColor;
             if (val < 2) {
@@ -2571,22 +2591,26 @@ function processRandomCashouts() {
                 color = '#ff1493';
                 glowColor = 'rgba(255, 20, 147, 0.6)';
             }
-            return `<span style="font-weight: 400; color: ${color}; font-size: 13px; white-space: nowrap; flex: 1; text-align: center; text-shadow: 0 0 10px ${glowColor}, 0 0 20px ${glowColor}; letter-spacing: 0.5px;">${val.toFixed(2)}x</span>`;
+            return `<span style="display:block; min-width:0; width:100%; box-sizing:border-box; font-weight:400; color:${color}; font-size:13px; white-space:nowrap; text-align:center; text-shadow:0 0 10px ${glowColor}, 0 0 20px ${glowColor}; letter-spacing:0.5px;">${val.toFixed(2)}x</span>`;
         }).join('');
-        
+
         multiplierRibbon.innerHTML = items;
-        multiplierRibbon.style.display = 'flex';
-        multiplierRibbon.style.justifyContent = 'space-evenly';
+        multiplierRibbon.style.display = 'grid';
+        multiplierRibbon.style.gridTemplateColumns = `repeat(${visibleCount}, minmax(0, 1fr))`;
+        multiplierRibbon.style.justifyContent = 'stretch';
         multiplierRibbon.style.alignItems = 'center';
-        multiplierRibbon.style.gap = '8px';
-        multiplierRibbon.style.padding = '0 8px';
+        multiplierRibbon.style.columnGap = '0px';
+        multiplierRibbon.style.rowGap = '0px';
+        multiplierRibbon.style.padding = '0';
+        multiplierRibbon.style.boxSizing = 'border-box';
         multiplierRibbon.style.background = 'transparent';
         multiplierRibbon.style.height = '24px';
         multiplierRibbon.style.marginTop = '0px';
         multiplierRibbon.style.marginBottom = '8px';
-        multiplierRibbon.style.width = 'calc(100% - 16px)';
-        multiplierRibbon.style.overflowX = 'visible';
-        multiplierRibbon.style.flexWrap = 'nowrap';
+        multiplierRibbon.style.marginLeft = '0';
+        multiplierRibbon.style.marginRight = '0';
+        multiplierRibbon.style.width = '100%';
+        multiplierRibbon.style.overflow = 'hidden';
     }
     // ============ GENERATE CRASH POINT ============
     function generateCrashPoint() {
