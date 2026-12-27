@@ -1996,6 +1996,214 @@ window.addEventListener('resize', function() {
     let roundBetCountInterval = null;
     let summaryFractionInterval = null;
     let roundDelayTimeout = null;
+
+    // Background-persistence clock foundation.
+    // This records wall-clock lifecycle timestamps; existing game timers remain unchanged
+    // until the later migration stages connect them to this clock.
+    const gameClock = {
+        countdownStartedAt: null,
+        countdownDeadline: null,
+        roundStartedAt: null,
+        crashDeadline: null,
+        crashTransitionStartedAt: null,
+        nextRoundAt: null,
+        lastForegroundAt: Date.now(),
+        reconciling: false
+    };
+
+    function getGameClockNow() {
+        return Date.now();
+    }
+
+    function closeCountdownAndScheduleLaunch() {
+        if (gamePhase !== 'countdown') return;
+        if (!gameClock.countdownClosedAt) {
+            gameClock.countdownClosedAt = gameClock.countdownDeadline;
+            bettingAllowed = false;
+            timeoutWindowActive = true;
+            roundTimerEl.innerHTML = 'Bets closed!';
+            hideCountdownOverlay();
+            enableBetButtons(false);
+        }
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+        // Re-arm the launch timer on foreground return if Android throttled the old one.
+        const delay = Math.max(0, (gameClock.roundLaunchAt || getGameClockNow()) - getGameClockNow());
+        if (roundDelayTimeout) clearTimeout(roundDelayTimeout);
+        roundDelayTimeout = setTimeout(() => {
+            roundDelayTimeout = null;
+            if (gamePhase === 'countdown') {
+                timeoutWindowActive = false;
+                startCrashRound();
+            }
+        }, delay);
+    }
+
+    function simulateMissedBackgroundRounds(firstCountdownAt, now) {
+        // Fast-forward only rounds whose scheduled timeline elapsed while the page was suspended.
+        // This deliberately avoids replaying every animation or invoking crash side effects
+        // for rounds that were never visible.
+        let countdownAt = firstCountdownAt;
+        let nextCrashPoint = null;
+        let simulatedCrashPoints = [];
+        let target = null;
+        let safety = 0;
+
+        while (safety++ < 10000) {
+            const point = nextCrashPoint === null ? generateCrashPoint() : nextCrashPoint;
+            const launchAt = countdownAt + 5000;
+            const crashAt = launchAt +
+                (Math.log(Math.max(1, point)) / GROWTH_CONSTANT) * 1000;
+            const nextCountdownAt = crashAt + FLY_AWAY_DURATION;
+
+            if (now < launchAt) {
+                target = { phase: 'countdown', countdownAt, launchAt, crashAt, point };
+                break;
+            }
+            if (now < crashAt) {
+                target = { phase: 'running', countdownAt, launchAt, crashAt, point };
+                break;
+            }
+            if (now < nextCountdownAt) {
+                target = { phase: 'crashed', countdownAt, launchAt, crashAt, point };
+                break;
+            }
+
+            simulatedCrashPoints.push(Number(point.toFixed(2)));
+            countdownAt = nextCountdownAt;
+            nextCrashPoint = null;
+        }
+
+        if (!target) {
+            // Safety cap: preserve a valid next countdown rather than looping indefinitely.
+            target = {
+                phase: 'countdown',
+                countdownAt: now,
+                launchAt: now + 5000,
+                crashAt: now + 5000,
+                point: generateCrashPoint()
+            };
+        }
+
+        simulatedCrashPoints.forEach(point => {
+            recentCrashHistory.push(point);
+            if (recentCrashHistory.length > 12) recentCrashHistory.shift();
+            previousCrashPoints.unshift(point);
+            if (previousCrashPoints.length > 5) previousCrashPoints.pop();
+        });
+        if (simulatedCrashPoints.length) updateMultiplierRibbon();
+
+        return { ...target, simulatedCount: simulatedCrashPoints.length };
+    }
+
+    function restoreBackgroundSimulation(target) {
+        // Rebuild the current phase using the normal game entry points and the
+        // exact scheduled timestamps produced by the fast-forward calculation.
+        startCountdown(target.countdownAt, target.point);
+
+        if (target.phase === 'countdown') return;
+
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+        gameClock.countdownClosedAt = gameClock.countdownDeadline;
+        bettingAllowed = false;
+        timeoutWindowActive = true;
+        startCrashRound();
+
+        if (target.phase === 'crashed') {
+            currentMultiplier = crashPoint;
+            crashGame();
+        } else {
+            const elapsedSeconds = Math.max(0, (getGameClockNow() - gameClock.roundStartedAt) / 1000);
+            currentMultiplier = calculateMultiplierAtTime(elapsedSeconds);
+            updateMultiplier(performance.now());
+        }
+    }
+
+    function completeCrashTransition() {
+        if (gamePhase !== 'crashed' || gameClock.transitionCompleted) return;
+        gameClock.transitionCompleted = true;
+        isFlyingAway = false;
+        const aircraft = document.getElementById('countdownAircraft');
+        if (aircraft) {
+            aircraft.style.opacity = '0';
+            aircraft.style.display = 'none';
+        }
+        const overlay = document.getElementById('countdownOverlay');
+        if (overlay) overlay.style.display = 'none';
+        resetAircraft();
+
+        const now = getGameClockNow();
+        const scheduledNextCountdownAt = gameClock.nextRoundAt || now;
+        const target = simulateMissedBackgroundRounds(scheduledNextCountdownAt, now);
+
+        if (target.phase === 'countdown') {
+            processPendingBets();
+        }
+        restoreBackgroundSimulation(target);
+    }
+
+    function reconcileGameAfterBackground() {
+        if (gameClock.reconciling || document.hidden) return;
+        gameClock.reconciling = true;
+        try {
+            const now = getGameClockNow();
+
+            if (gamePhase === 'countdown' && gameClock.countdownDeadline) {
+                const remaining = Math.max(0, gameClock.countdownDeadline - now);
+                if (remaining > 0) {
+                    const seconds = remaining / 1000;
+                    roundTimerEl.innerHTML = seconds.toFixed(1) + ' seconds to bet';
+                    countdownBar.style.width = ((4000 - remaining) / 4000 * 100) + '%';
+                    updateCountdownOverlay(seconds, 4.0);
+                    bettingAllowed = true;
+                } else {
+                    closeCountdownAndScheduleLaunch();
+                }
+            }
+
+            if (gamePhase === 'running' && gameClock.roundStartedAt) {
+                const elapsed = Math.max(0, (now - gameClock.roundStartedAt) / 1000);
+                currentMultiplier = calculateMultiplierAtTime(elapsed);
+                if (gameClock.randomCashoutAt && !cashoutTriggered &&
+                    now >= gameClock.randomCashoutAt &&
+                    gameClock.randomCashoutAt < gameClock.crashDeadline) {
+                    currentMultiplier = calculateMultiplierAtTime(
+                        (gameClock.randomCashoutAt - gameClock.roundStartedAt) / 1000
+                    );
+                    processRandomCashouts();
+                }
+                if (gameClock.crashDeadline && now >= gameClock.crashDeadline) {
+                    currentMultiplier = crashPoint;
+                    crashGame();
+                } else {
+                    updateMultiplier(performance.now());
+                }
+            }
+
+            if (gamePhase === 'crashed' && gameClock.nextRoundAt && now >= gameClock.nextRoundAt) {
+                completeCrashTransition();
+            }
+        } finally {
+            gameClock.lastForegroundAt = now;
+            gameClock.reconciling = false;
+        }
+    }
+
+    function recordGameForeground() {
+        gameClock.lastForegroundAt = getGameClockNow();
+        reconcileGameAfterBackground();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) recordGameForeground();
+    });
+    window.addEventListener('pageshow', recordGameForeground);
+    window.addEventListener('focus', recordGameForeground);
     let recentCrashHistory = [2.50, 1.80, 3.20, 1.20, 1.50, 2.10, 1.30, 4.00];
     let bettingAllowed = false;
     let timeoutWindowActive = false;
@@ -2835,7 +3043,7 @@ function processRandomCashouts() {
         
         // Start flight - using global totalDuration
         isFlying = true;
-        flightStartTime = performance.now();
+        flightStartTime = getGameClockNow();
         flightProgress = 0;
         console.log('Flight started at:', flightStartTime);
         console.log('Total duration:', totalDuration);
@@ -3235,10 +3443,10 @@ function processRandomCashouts() {
         }
     }
 
-    function startCountdown() {
+    function startCountdown(scheduledStartAt = getGameClockNow(), preGeneratedCrashPoint = null) {
         (function() {
               // Generate crash point early so signal is ready
-    crashPoint = generateCrashPoint();
+    crashPoint = preGeneratedCrashPoint === null ? generateCrashPoint() : preGeneratedCrashPoint;
     
  
             // Keep the multiplier hidden throughout the pre-round countdown.
@@ -3256,6 +3464,20 @@ function processRandomCashouts() {
             if (totalWinUpdateInterval) clearInterval(totalWinUpdateInterval);
 
             gamePhase = 'countdown';
+            gameClock.countdownStartedAt = scheduledStartAt;
+            gameClock.countdownDeadline = gameClock.countdownStartedAt + 4000;
+            gameClock.roundLaunchAt = gameClock.countdownDeadline + 1000;
+            gameClock.countdownClosedAt = null;
+            gameClock.roundStartedAt = null;
+            gameClock.crashDeadline = null;
+            gameClock.randomCashoutAt = null;
+            gameClock.crashTransitionStartedAt = null;
+            gameClock.nextRoundAt = null;
+            gameClock.transitionCompleted = false;
+            if (roundDelayTimeout) {
+                clearTimeout(roundDelayTimeout);
+                roundDelayTimeout = null;
+            }
             bettingAllowed = true;
             timeoutWindowActive = false;
             cashoutTriggered = false;
@@ -3271,39 +3493,18 @@ function processRandomCashouts() {
             crashValueEl.style.color = '#28a71d';
             countdownBar.style.width = '0%';
     
-            let timeLeft = 4.0;
-            roundTimerEl.innerHTML = timeLeft.toFixed(1) + ' seconds to bet';
-
+            roundTimerEl.innerHTML = '4.0 seconds to bet';
             updateCountdownOverlay(4.0, 4.0);
-
             enableBetButtons(true);
 
             countdownInterval = setInterval(() => {
-                if (gamePhase !== 'countdown') return;
-
-                timeLeft -= 0.1;
-                const progress = ((4.0 - timeLeft) / 4.0) * 100;
-                countdownBar.style.width = progress + '%';
-        
-
+                if (gamePhase !== 'countdown' || gameClock.countdownClosedAt) return;
+                const remaining = Math.max(0, gameClock.countdownDeadline - getGameClockNow());
+                const timeLeft = remaining / 1000;
+                countdownBar.style.width = ((4000 - remaining) / 4000 * 100) + '%';
                 updateCountdownOverlay(timeLeft, 4.0);
-
-                if (timeLeft <= 0) {
-                    clearInterval(countdownInterval);
-                    bettingAllowed = false;
-                    roundTimerEl.innerHTML = 'Bets closed!';
-
-                    hideCountdownOverlay();
-
-                    enableBetButtons(false);
-
-                    timeoutWindowActive = true;
-                    setTimeout(() => {
-                        timeoutWindowActive = false;
-                        if (gamePhase === 'countdown') {
-                            startCrashRound();
-                        }
-                    }, 1000);
+                if (remaining <= 0) {
+                    closeCountdownAndScheduleLaunch();
                 } else {
                     roundTimerEl.innerHTML = timeLeft.toFixed(1) + ' seconds to bet';
                 }
@@ -3345,7 +3546,12 @@ function processRandomCashouts() {
         hideCountdownOverlay();
 
         //crashPoint = generateCrashPoint();
-        roundStartTime = performance.now();
+        roundStartTime = gameClock.roundLaunchAt || getGameClockNow();
+        gameClock.roundStartedAt = roundStartTime;
+        gameClock.crashDeadline = gameClock.roundStartedAt +
+            (Math.log(Math.max(1, crashPoint)) / GROWTH_CONSTANT) * 1000;
+        gameClock.randomCashoutAt = gameClock.roundStartedAt + 2000;
+        gameClock.countdownClosedAt = gameClock.countdownDeadline;
         currentMultiplier = 1.00;
         gamePhase = 'running';
         // During flight, keep the existing pre-round count and deduct it in irregular steps.
@@ -3414,11 +3620,16 @@ function processRandomCashouts() {
         startSummaryProgress();
         startTotalWinClimbing();
 
+        const randomCashoutDelay = Math.max(0, gameClock.randomCashoutAt - getGameClockNow());
         setTimeout(() => {
-            if (gamePhase === 'running') {
+            if (gamePhase === 'running' && !cashoutTriggered &&
+                gameClock.randomCashoutAt < gameClock.crashDeadline) {
+                currentMultiplier = calculateMultiplierAtTime(
+                    (gameClock.randomCashoutAt - gameClock.roundStartedAt) / 1000
+                );
                 processRandomCashouts();
             }
-        }, 2000);
+        }, randomCashoutDelay);
 
         // Start the multiplier update loop
         animationFrameId = requestAnimationFrame(updateMultiplier);
@@ -3434,7 +3645,7 @@ function processRandomCashouts() {
     function updateMultiplier(now) {
         if (gamePhase !== 'running') return;
 
-        const elapsedSeconds = (now - roundStartTime) / 1000;
+        const elapsedSeconds = (getGameClockNow() - roundStartTime) / 1000;
         currentMultiplier = calculateMultiplierAtTime(elapsedSeconds);
 
         crashValueEl.innerHTML = currentMultiplier.toFixed(2) + 'x';
@@ -3442,7 +3653,7 @@ function processRandomCashouts() {
 
              // Update flight position using the global totalDuration
              if (isFlying) {
-            const elapsed = now - flightStartTime;
+            const elapsed = getGameClockNow() - flightStartTime;
             flightProgress = Math.min(1, elapsed / totalDuration);
             const pos = getFlightPosition(flightProgress);
             aircraftX = pos.x;
@@ -3565,6 +3776,9 @@ function processRandomCashouts() {
         stopSummaryProgress();
 
         gamePhase = 'crashed';
+        gameClock.crashTransitionStartedAt = gameClock.crashDeadline || getGameClockNow();
+        gameClock.nextRoundAt = gameClock.crashTransitionStartedAt + FLY_AWAY_DURATION;
+        gameClock.transitionCompleted = false;
         fadeGlowOut();
 
         // Stop flight and start fly-away
@@ -3634,14 +3848,12 @@ function processRandomCashouts() {
                     
                 
                 }
-                resetAircraft();
-                processPendingBets();
-                startCountdown();
+                completeCrashTransition();
                 return;
             }
             
-            const now = performance.now();
-            const elapsed = now - flyAwayStartTime;
+            const now = getGameClockNow();
+            const elapsed = now - gameClock.crashTransitionStartedAt;
             flyAwayProgress = Math.min(1, elapsed / FLY_AWAY_DURATION);
             const pos = getFlyAwayPosition(flyAwayProgress);
             updateAircraftPosition(pos.x, pos.y);
@@ -3662,9 +3874,7 @@ function processRandomCashouts() {
                     const stats = document.getElementById('countdownStats');
                     
                 }
-                resetAircraft();
-                processPendingBets();
-                startCountdown();
+                completeCrashTransition();
             } else {
                 requestAnimationFrame(animateFlyAway);
             }
