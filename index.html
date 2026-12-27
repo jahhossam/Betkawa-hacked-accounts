@@ -1025,7 +1025,7 @@
     }
     body {
         position: static !important;
-        touch-action: pan-y;
+        touch-action: auto !important;
     }
     .app {
         display: block !important;
@@ -1037,50 +1037,48 @@
         overflow: visible !important;
     }
     .game-lower-dock {
-        position: sticky !important;
-        top: 0 !important;
-        z-index: 200 !important;
-        display: flex !important;
-        flex-direction: column !important;
+        position: relative !important;
+        top: auto !important;
+        z-index: 10 !important;
+        display: block !important;
         width: 100% !important;
-        height: 100vh !important;
-        height: 100dvh !important;
+        height: auto !important;
         min-height: 0 !important;
-        max-height: 100vh !important;
-        max-height: 100dvh !important;
-        overflow: hidden !important;
+        max-height: none !important;
+        overflow: visible !important;
         background: #0d0d0d;
     }
     .game-lower-dock > .lower-bet-card {
-        flex: 0 0 auto !important;
+        position: relative !important;
+        flex: none !important;
     }
     .game-lower-dock > .activity-card {
-        flex: 1 1 0 !important;
-        min-height: 0 !important;
-        max-height: none !important;
-        overflow: hidden !important;
+        position: relative !important;
         display: flex !important;
         flex-direction: column !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
         margin-top: 4px !important;
-        margin-bottom: 0 !important;
+        margin-bottom: 12px !important;
     }
     .activity-card > div:first-child,
     .activity-card > .round-summary-pill {
         flex: 0 0 auto !important;
     }
     .activity-card > #activityContainer {
-        flex: 1 1 0 !important;
-        height: 0 !important;
-        min-height: 0 !important;
-        max-height: none !important;
+        display: block !important;
+        flex: none !important;
+        width: 100% !important;
+        height: 38vh !important;
+        min-height: 160px !important;
+        max-height: 38vh !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         overscroll-behavior-y: contain !important;
         touch-action: pan-y !important;
         -webkit-overflow-scrolling: touch !important;
-    }
-    .game-lower-dock .activity-card > #activityContainer + div {
-        display: none !important;
     }
     @media (max-height: 700px) {
         .game-lower-dock > .lower-bet-card {
