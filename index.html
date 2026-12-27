@@ -3716,6 +3716,7 @@ function processRandomCashouts() {
         (function() {
               // Generate crash point early so signal is ready
     crashPoint = preGeneratedCrashPoint === null ? generateCrashPoint() : preGeneratedCrashPoint;
+    updateSignalOdds();
     
  
             // Keep the multiplier hidden throughout the pre-round countdown.
@@ -3781,19 +3782,9 @@ function processRandomCashouts() {
         })();
     }
     function startCrashRound() {
-    // Reset signal state for new round
-    signalUsedThisRound = false;
-    
-    // Reset the button UI for new round
-    const signalValue = document.getElementById('signalValue');
-    if (signalValue) {
-        signalValue.textContent = '...';
-        signalValue.style.background = 'rgba(255,255,255,0.2)';
-    }
-    if (signalFloatingButton) {
-        signalFloatingButton.style.cursor = 'grab';
-        signalFloatingButton.style.opacity = '1';
-    }
+    // Keep the automatically loaded odds visible when the round goes live.
+    updateSignalOdds();
+    if (signalFloatingButton) signalFloatingButton.style.opacity = '1';
     
     // ... rest of the existing code ...
         // Prevent multiple simultaneous calls
@@ -4380,292 +4371,95 @@ function processRandomCashouts() {
 // ============ FLOATING SIGNAL BUTTON ============
 // ============ FLOATING SIGNAL BUTTON ============
 function showSignalButton() {
-    // Don't show if already exists
-    if (signalFloatingButton) return;
-    
-    // Create the floating button container
+    if (signalFloatingButton && document.body.contains(signalFloatingButton)) return;
     signalFloatingButton = document.createElement('div');
     signalFloatingButton.id = 'signalFloatingButton';
-    signalFloatingButton.style.cssText = `
-        position: fixed;
-        bottom: 100px;
-        right: 20px;
-        z-index: 9999;
-        background: darkred;
-        border-radius: 50px;
-        padding: 10px 18px;
-        cursor: grab;
-        border: 2px solid rgba(255,255,255,0.3);
-        transition: none;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 80px;
-        max-width: 300px;
-        justify-content: center;
-        user-select: none;
-        touch-action: none;
-        flex-wrap: nowrap;
-        box-sizing: border-box;
-        opacity: 1;
-    `;
-    
-    // Resize handle (bottom-right corner)
-    const resizeHandle = document.createElement('div');
-    resizeHandle.style.cssText = `
-        position: absolute;
-        bottom: -6px;
-        right: -6px;
-        width: 16px;
-        height: 16px;
-        background: black;
-        border-radius: 50%;
-        cursor: nw-resize;
-        border: 2px solid white;
-        opacity: 0.5;
-    `;
-    signalFloatingButton.appendChild(resizeHandle);
-    
-    // Signal value display (crash point)
-    const signalValue = document.createElement('span');
-    signalValue.id = 'signalValue';
-    signalValue.style.cssText = `
-        color: black;
-        font-weight: 700;
-        font-size: 18px;
-        background: white;
-        padding: 4px 12px;
-        border-radius: 20px;
-        min-width: 40px;
-        text-align: center;
-        pointer-events: none;
-        white-space: nowrap;
-        flex-shrink: 0;
-    `;
-    signalValue.textContent = '...';
-    signalFloatingButton.appendChild(signalValue);
-    
-    // Dismiss (X) button
-    const dismissBtn = document.createElement('span');
-    dismissBtn.id = 'signalDismiss';
-    dismissBtn.style.cssText = `
-        color: white;
-        font-size: 16px;
-        font-weight: 700;
-        cursor: pointer;
-        margin-left: 4px;
-        opacity: 0.7;
-        transition: opacity 0.2s;
-        padding: 0 4px;
-        pointer-events: auto;
-    `;
-    dismissBtn.textContent = '✕';
-    dismissBtn.onclick = function(e) {
-        e.stopPropagation();
-        dismissSignal();
-    };
-    signalFloatingButton.appendChild(dismissBtn);
-    
+    signalFloatingButton.setAttribute('role', 'img');
+    signalFloatingButton.setAttribute('aria-label', 'Live simulated server signal and current round odds');
+    signalFloatingButton.style.cssText = 'position:fixed;right:20px;bottom:100px;width:112px;height:112px;min-width:112px;max-width:112px;min-height:112px;max-height:112px;padding:5px;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;align-items:stretch;justify-content:space-between;background:#fff;border:1px solid #d7d7d7;border-radius:9px;box-shadow:0 2px 9px rgba(0,0,0,.24);z-index:9999;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden;';
+    const widgetStyle = document.createElement('style');
+    widgetStyle.textContent = '#signalFloatingButton .signal-head{color:#111;font:800 7px/9px Inter,sans-serif;letter-spacing:.65px;text-align:center;white-space:nowrap}#signalFloatingButton .signal-core{min-height:0;flex:1 1 auto;padding:5px 5px 3px;box-sizing:border-box;background:#090a0b;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;gap:4px}#signalFloatingButton .signal-lights{height:8px;flex:0 0 8px;display:flex;align-items:center;justify-content:space-around}#signalFloatingButton .signal-light{width:6px;height:6px;border-radius:50%;background:#20c65a;box-shadow:0 0 5px currentColor}#signalFloatingButton .signal-code-window{flex:1 1 auto;min-height:0;overflow:hidden;color:#43d879;font:5.5px/8px monospace;white-space:pre;opacity:.92}#signalFloatingButton .signal-code-track{display:block;animation:signalCodeScroll 2.8s linear infinite;will-change:transform}@keyframes signalCodeScroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}#signalFloatingButton .signal-odds{flex:0 0 20px;height:20px;display:flex;align-items:center;justify-content:center;color:#050505;background:#fff;font:900 17px/20px Roboto,sans-serif;letter-spacing:-.45px;font-variant-numeric:tabular-nums;white-space:nowrap}';
+    signalFloatingButton.appendChild(widgetStyle);
+    signalFloatingButton.insertAdjacentHTML('beforeend', '<div class="signal-head">SERVER SIGNAL</div><div class="signal-core"><div class="signal-lights" aria-hidden="true"><span class="signal-light"></span><span class="signal-light"></span><span class="signal-light"></span></div><div class="signal-code-window" aria-hidden="true"><span class="signal-code-track"></span></div></div><div class="signal-odds" id="signalValue">--.--x</div>');
     document.body.appendChild(signalFloatingButton);
     signalButtonActive = true;
     signalUsedThisRound = false;
-    
-    // === AUTO-FIT TEXT ===
-  // === AUTO-FIT TEXT ===
-function fitTextToButton() {
-    const signalValueEl = document.getElementById('signalValue');
-    const button = signalFloatingButton;
-    if (!button || !signalValueEl) return;
-    
-    const buttonWidth = button.offsetWidth;
-    const buttonHeight = button.offsetHeight;
-    
-    // Calculate font size based on button dimensions - more responsive
-    let fontSize = Math.min(buttonHeight * 0.85, buttonWidth * 0.25);
-    fontSize = Math.max(14, Math.min(50, fontSize));
-    signalValueEl.style.fontSize = fontSize + 'px';
-    
-    // Also adjust padding of the value pill
-    const paddingSize = Math.max(4, Math.min(12, buttonWidth * 0.04));
-    signalValueEl.style.padding = paddingSize + 'px ' + (paddingSize * 2) + 'px';
-}
-    
-    setTimeout(fitTextToButton, 50);
-    
-    const resizeObserver = new ResizeObserver(function() {
-        fitTextToButton();
-    });
-    resizeObserver.observe(signalFloatingButton);
-    window.addEventListener('resize', fitTextToButton);
-    
-    // === CLICK HANDLER - Get signal on click ===
-    signalFloatingButton.onclick = function(e) {
-        // Don't trigger if clicking dismiss button
-        if (e.target.id === 'signalDismiss') return;
-        // Don't trigger if dragging
-        if (isDragging) return;
-        
-        // Get current signal
-        getSignal();
+
+    const lights = [...signalFloatingButton.querySelectorAll('.signal-light')];
+    const codeTrack = signalFloatingButton.querySelector('.signal-code-track');
+    const renderCode = () => {
+        const labels = ['SIG_RX ', 'NODE   ', 'PING   ', 'PACKET ', 'SYNC   ', 'ROUTE  ', 'BUFFER ', 'CRC    '];
+        const lines = Array.from({length:8}, () => {
+            const label = labels[Math.floor(Math.random() * labels.length)];
+            const value = Math.random() > .5 ? String(Math.floor(Math.random() * 999)).padStart(3,'0') : Math.random().toString(16).slice(2,6).toUpperCase();
+            return label + value;
+        });
+        const output = lines.join(String.fromCharCode(10));
+        codeTrack.textContent = output + String.fromCharCode(10) + output;
     };
-    
-    // === DRAG FUNCTIONALITY ===
-    let isDragging = false;
-    let dragOffsetX, dragOffsetY;
-    
-    signalFloatingButton.addEventListener('mousedown', function(e) {
-        if (e.target.id === 'signalDismiss' || e.target === resizeHandle) return;
-        isDragging = true;
-        const rect = signalFloatingButton.getBoundingClientRect();
-        dragOffsetX = e.clientX - rect.left;
-        dragOffsetY = e.clientY - rect.top;
-        signalFloatingButton.style.cursor = 'grabbing';
-        signalFloatingButton.style.transition = 'none';
-    });
-    
-    document.addEventListener('mousemove', function(e) {
-        if (!isDragging) return;
-        let x = e.clientX - dragOffsetX;
-        let y = e.clientY - dragOffsetY;
-        
-        const rect = signalFloatingButton.getBoundingClientRect();
-        const maxX = window.innerWidth - rect.width;
-        const maxY = window.innerHeight - rect.height;
-        x = Math.max(0, Math.min(x, maxX));
-        y = Math.max(0, Math.min(y, maxY));
-        
-        signalFloatingButton.style.left = x + 'px';
-        signalFloatingButton.style.top = y + 'px';
-        signalFloatingButton.style.right = 'auto';
-        signalFloatingButton.style.bottom = 'auto';
-    });
-    
-    document.addEventListener('mouseup', function() {
-        if (isDragging) {
-            isDragging = false;
-            signalFloatingButton.style.cursor = 'grab';
+    renderCode();
+    const signalActivityInterval = window.setInterval(() => {
+        if (!document.body.contains(signalFloatingButton)) {
+            window.clearInterval(signalActivityInterval);
+            return;
         }
+        lights.forEach((light) => {
+            const green = Math.random() > .43;
+            light.style.background = green ? '#20c65a' : '#ed3434';
+            light.style.color = green ? '#20c65a' : '#ed3434';
+        });
+        renderCode();
+    }, 240);
+
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+    signalFloatingButton.addEventListener('pointerdown', (event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+        dragging = true;
+        const rect = signalFloatingButton.getBoundingClientRect();
+        offsetX = event.clientX - rect.left;
+        offsetY = event.clientY - rect.top;
+        signalFloatingButton.style.cursor = 'grabbing';
+        if (signalFloatingButton.setPointerCapture) signalFloatingButton.setPointerCapture(event.pointerId);
+        event.preventDefault();
     });
-    
-    // Touch support
-    signalFloatingButton.addEventListener('touchstart', function(e) {
-        if (e.target.id === 'signalDismiss' || e.target === resizeHandle) return;
-        const touch = e.touches[0];
+    signalFloatingButton.addEventListener('pointermove', (event) => {
+        if (!dragging) return;
         const rect = signalFloatingButton.getBoundingClientRect();
-        dragOffsetX = touch.clientX - rect.left;
-        dragOffsetY = touch.clientY - rect.top;
-        isDragging = true;
-    }, { passive: true });
-    
-    document.addEventListener('touchmove', function(e) {
-        if (!isDragging) return;
-        const touch = e.touches[0];
-        let x = touch.clientX - dragOffsetX;
-        let y = touch.clientY - dragOffsetY;
-        
-        const rect = signalFloatingButton.getBoundingClientRect();
-        const maxX = window.innerWidth - rect.width;
-        const maxY = window.innerHeight - rect.height;
-        x = Math.max(0, Math.min(x, maxX));
-        y = Math.max(0, Math.min(y, maxY));
-        
+        const x = Math.max(0, Math.min(window.innerWidth - rect.width, event.clientX - offsetX));
+        const y = Math.max(0, Math.min(window.innerHeight - rect.height, event.clientY - offsetY));
         signalFloatingButton.style.left = x + 'px';
         signalFloatingButton.style.top = y + 'px';
         signalFloatingButton.style.right = 'auto';
         signalFloatingButton.style.bottom = 'auto';
-    }, { passive: true });
-    
-    document.addEventListener('touchend', function() {
-        isDragging = false;
     });
-    
-    // === RESIZE FUNCTIONALITY ===
-    let isResizing = false;
-    let resizeStartX, resizeStartY, resizeStartWidth, resizeStartHeight;
-    
-    resizeHandle.addEventListener('mousedown', function(e) {
-        e.stopPropagation();
-        isResizing = true;
-        const rect = signalFloatingButton.getBoundingClientRect();
-        resizeStartX = e.clientX;
-        resizeStartY = e.clientY;
-        resizeStartWidth = rect.width;
-        resizeStartHeight = rect.height;
-        signalFloatingButton.style.transition = 'none';
-    });
-    
-    document.addEventListener('mousemove', function(e) {
-        if (!isResizing) return;
-        const deltaX = e.clientX - resizeStartX;
-        const deltaY = e.clientY - resizeStartY;
-        let newWidth = Math.max(100, resizeStartWidth + deltaX);
-        let newHeight = Math.max(40, resizeStartHeight + deltaY);
-        signalFloatingButton.style.width = newWidth + 'px';
-        signalFloatingButton.style.height = newHeight + 'px';
-        signalFloatingButton.style.borderRadius = Math.min(50, newHeight / 2) + 'px';
-    });
-    
-    document.addEventListener('mouseup', function() {
-        isResizing = false;
-    });
-    
-    resizeHandle.addEventListener('touchstart', function(e) {
-        e.stopPropagation();
-        const touch = e.touches[0];
-        const rect = signalFloatingButton.getBoundingClientRect();
-        resizeStartX = touch.clientX;
-        resizeStartY = touch.clientY;
-        resizeStartWidth = rect.width;
-        resizeStartHeight = rect.height;
-        isResizing = true;
-    }, { passive: true });
-    
-    document.addEventListener('touchmove', function(e) {
-        if (!isResizing) return;
-        const touch = e.touches[0];
-        const deltaX = touch.clientX - resizeStartX;
-        const deltaY = touch.clientY - resizeStartY;
-        let newWidth = Math.max(100, resizeStartWidth + deltaX);
-        let newHeight = Math.max(40, resizeStartHeight + deltaY);
-        signalFloatingButton.style.width = newWidth + 'px';
-        signalFloatingButton.style.height = newHeight + 'px';
-        signalFloatingButton.style.borderRadius = Math.min(50, newHeight / 2) + 'px';
-    }, { passive: true });
-    
-    document.addEventListener('touchend', function() {
-        isResizing = false;
-    });
+    const stopDragging = () => {
+        dragging = false;
+        if (signalFloatingButton) signalFloatingButton.style.cursor = 'grab';
+    };
+    signalFloatingButton.addEventListener('pointerup', stopDragging);
+    signalFloatingButton.addEventListener('pointercancel', stopDragging);
+    updateSignalOdds();
+}
+
+function updateSignalOdds() {
+    const signalValue = document.getElementById('signalValue');
+    if (!signalValue || !Number.isFinite(Number(crashPoint))) return;
+    signalValue.textContent = Number(crashPoint).toFixed(2) + 'x';
+    signalUsedThisRound = true;
 }
 
 function getSignal() {
-    // Don't proceed if button doesn't exist
-    if (!signalFloatingButton) return;
-    
-    // Get the current crash point
-    const crashPointValue = crashPoint;
-    const signalValue = document.getElementById('signalValue');
-    
-    if (signalValue) {
-        // Show with 1 second delay (no loading visuals)
-        setTimeout(function() {
-            signalValue.textContent = crashPointValue.toFixed(2) + 'x';
-            signalValue.style.background = 'white';
-            signalValue.style.color = 'darkred';
-            signalUsedThisRound = true;
-        }, 500);
-    }
+    updateSignalOdds();
 }
 
 function dismissSignal() {
-    removeSignalButton();
+    // Persistent widget: intentionally non-dismissable.
 }
 
 function removeSignalButton() {
-    if (signalFloatingButton) {
-        signalFloatingButton.remove();
-        signalFloatingButton = null;
-        signalButtonActive = false;
-    }
+    // Persistent widget: intentionally cannot be removed.
 }
 
 
