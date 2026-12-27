@@ -119,7 +119,7 @@
     .summary-progress-fill {
         width: 0%;
         height: 4px;
-        background: #777d25;
+        background: #8a9a3b;
         border-radius: 99px;
         transition: width 420ms ease-out;
         flex: 0 0 auto;
@@ -182,7 +182,7 @@
     }
 
     .activity-row.cashed-out {
-        background-color: #1c3218 !important;
+        background-color: #34451f !important;
     }
 
     @keyframes slideIn {
@@ -2735,7 +2735,7 @@ function processRandomCashouts() {
             const money = value => Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const row = document.createElement('div');
             row.className = `activity-row ${isCashedOut ? 'cashed-out' : ''}`;
-            row.style.cssText = 'box-sizing:border-box;width:calc(100% + 8px);margin:0 0 2px -4px;background:' + (isCashedOut ? '#1c3218' : '#0d0f0e') + ';border-radius:40px;padding:0 6px;height:31px;min-height:31px;display:flex;align-items:center;overflow:visible;';
+            row.style.cssText = 'box-sizing:border-box;width:calc(100% + 8px);margin:0 0 2px -4px;background:' + (isCashedOut ? '#34451f' : '#0d0f0e') + ';border-radius:40px;padding:0 6px;height:31px;min-height:31px;display:flex;align-items:center;overflow:visible;';
             row.innerHTML = `
                 <div class="staker-pill-content">
                     <div class="staker-section">
