@@ -2866,7 +2866,7 @@ function processRandomCashouts() {
         
         // Start flight - using global totalDuration
         isFlying = true;
-        flightStartTime = performance.now();
+        flightStartTime = getGameClockNow();
         flightProgress = 0;
         console.log('Flight started at:', flightStartTime);
         console.log('Total duration:', totalDuration);
@@ -3287,6 +3287,13 @@ function processRandomCashouts() {
             if (totalWinUpdateInterval) clearInterval(totalWinUpdateInterval);
 
             gamePhase = 'countdown';
+            gameClock.countdownStartedAt = getGameClockNow();
+            gameClock.countdownDeadline = gameClock.countdownStartedAt + 4000;
+            gameClock.countdownClosedAt = null;
+            gameClock.roundStartedAt = null;
+            gameClock.crashDeadline = null;
+            gameClock.crashTransitionStartedAt = null;
+            gameClock.nextRoundAt = null;
             bettingAllowed = true;
             timeoutWindowActive = false;
             cashoutTriggered = false;
@@ -3376,7 +3383,11 @@ function processRandomCashouts() {
         hideCountdownOverlay();
 
         //crashPoint = generateCrashPoint();
-        roundStartTime = performance.now();
+        roundStartTime = getGameClockNow();
+        gameClock.roundStartedAt = roundStartTime;
+        gameClock.crashDeadline = gameClock.roundStartedAt +
+            (Math.log(Math.max(1, crashPoint)) / GROWTH_CONSTANT) * 1000;
+        gameClock.countdownClosedAt = getGameClockNow();
         currentMultiplier = 1.00;
         gamePhase = 'running';
         // During flight, keep the existing pre-round count and deduct it in irregular steps.
@@ -3465,7 +3476,7 @@ function processRandomCashouts() {
     function updateMultiplier(now) {
         if (gamePhase !== 'running') return;
 
-        const elapsedSeconds = (now - roundStartTime) / 1000;
+        const elapsedSeconds = (getGameClockNow() - roundStartTime) / 1000;
         currentMultiplier = calculateMultiplierAtTime(elapsedSeconds);
 
         crashValueEl.innerHTML = currentMultiplier.toFixed(2) + 'x';
@@ -3473,7 +3484,7 @@ function processRandomCashouts() {
 
              // Update flight position using the global totalDuration
              if (isFlying) {
-            const elapsed = now - flightStartTime;
+            const elapsed = getGameClockNow() - flightStartTime;
             flightProgress = Math.min(1, elapsed / totalDuration);
             const pos = getFlightPosition(flightProgress);
             aircraftX = pos.x;
@@ -3596,6 +3607,8 @@ function processRandomCashouts() {
         stopSummaryProgress();
 
         gamePhase = 'crashed';
+        gameClock.crashTransitionStartedAt = getGameClockNow();
+        gameClock.nextRoundAt = gameClock.crashTransitionStartedAt + FLY_AWAY_DURATION;
         fadeGlowOut();
 
         // Stop flight and start fly-away
