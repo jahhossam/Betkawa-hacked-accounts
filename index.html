@@ -3362,8 +3362,12 @@ function processRandomCashouts() {
                     roundBetCountInterval = null;
                     return;
                 }
-                remainingBetCount = Math.max(0, remainingBetCount - (Math.floor(Math.random() * 31) + 5));
+                remainingBetCount = Math.max(93, remainingBetCount - (Math.floor(Math.random() * 31) + 5));
                 countdownBetCountEl.textContent = remainingBetCount.toLocaleString();
+                if (remainingBetCount === 93) {
+                    clearInterval(roundBetCountInterval);
+                    roundBetCountInterval = null;
+                }
             }, 180);
         }
         crashValueEl.style.display = 'inline-block';
