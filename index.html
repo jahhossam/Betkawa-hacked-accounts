@@ -869,29 +869,39 @@
         box-sizing: border-box !important;
     }
 
-    /* Match the source footer's two compact, single-line groups. */
+    /* Keep both footer groups side-by-side on one shared row. */
     .game-footer {
-        display: flex !important;
+        display: grid !important;
+        grid-template-columns: max-content max-content !important;
+        grid-auto-flow: column !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
         justify-content: space-between !important;
-        width: auto !important;
+        width: calc(100% - 32px) !important;
         min-width: 0 !important;
         margin: 24px 16px 20px !important;
+        padding: 0 !important;
         box-sizing: border-box !important;
         white-space: nowrap !important;
-        gap: 8px !important;
+        column-gap: 6px !important;
     }
     .game-footer > div {
         display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-self: stretch !important;
         flex: 0 0 auto !important;
         min-width: max-content !important;
         width: max-content !important;
         align-items: center !important;
         white-space: nowrap !important;
     }
+    .game-footer > div:last-child {
+        justify-self: end !important;
+    }
     .game-footer span {
+        display: inline-block !important;
         white-space: nowrap !important;
         flex: 0 0 auto !important;
     }
