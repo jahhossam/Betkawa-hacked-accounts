@@ -972,6 +972,121 @@
     }
     body { padding-bottom: clamp(56px, 14.65vw, 225px); }
 
+
+    /* Interactive bottom-bar controls and mobile-money sheets. */
+    #bottomLip { pointer-events:auto !important; }
+    #bottomLip .lip-close, #bottomLip .lip-star, #bottomLip .lip-info, #bottomLip .lip-deposit { cursor:pointer; }
+    #bottomLip .lip-star { transform-origin:50% 50%; }
+    #bottomLip .lip-star.is-favouriting { animation:lipStarFavourite .48s ease-in-out; }
+    @keyframes lipStarFavourite {
+        0% { transform:rotate(0deg); fill:transparent; }
+        45% { transform:rotate(180deg); fill:#9bea00; }
+        100% { transform:rotate(360deg); fill:transparent; }
+    }
+    .lip-sheet-backdrop {
+        position:fixed; inset:0; z-index:2147483645; display:none;
+        align-items:flex-end; justify-content:center; background:rgba(0,0,0,.68);
+    }
+    .lip-sheet-backdrop.is-open { display:flex; }
+    .lip-info-sheet {
+        position:relative; width:100%; height:33.333dvh; min-height:180px;
+        background:#fff; border-radius:15px 15px 0 0; display:flex;
+        align-items:center; justify-content:center; box-sizing:border-box;
+    }
+    .lip-sheet-close {
+        position:absolute; top:13px; right:15px; width:32px; height:32px;
+        display:flex; align-items:center; justify-content:center; padding:0;
+        border:0; background:transparent; color:#777; cursor:pointer;
+    }
+    .lip-sheet-spinner {
+        width:31px; height:31px; border:3px solid #e6e6e6;
+        border-top-color:#333; border-radius:50%; animation:lipSheetSpin .8s linear infinite;
+    }
+    @keyframes lipSheetSpin { to { transform:rotate(360deg); } }
+
+    .lip-deposit-sheet {
+        position:relative; width:100%; height:75dvh; max-height:75dvh;
+        overflow:hidden; display:flex; flex-direction:column;
+        background:#f6f6f6; color:#292929; border-radius:15px 15px 0 0;
+        font-family:Inter,system-ui,-apple-system,sans-serif; box-sizing:border-box;
+        padding-bottom:env(safe-area-inset-bottom);
+    }
+    .lip-deposit-header {
+        height:48px; flex:0 0 48px; display:flex; align-items:center;
+        justify-content:space-between; padding:0 16px;
+    }
+    .lip-deposit-back {
+        width:34px; height:34px; display:flex; align-items:center; justify-content:flex-start;
+        border:0; background:transparent; color:#333; font-size:27px; font-weight:300; cursor:pointer;
+    }
+    .lip-deposit-dismiss {
+        width:30px; height:30px; border:0; border-radius:50%;
+        background:#e8e8e8; color:#333; font-size:22px; line-height:1; cursor:pointer;
+    }
+    .lip-deposit-tabs {
+        display:flex; flex:0 0 43px; border-bottom:1px solid #e5e5e5; background:#f6f6f6;
+    }
+    .lip-deposit-tab {
+        position:relative; flex:1; border:0; background:transparent; color:#858585;
+        font:500 13px Inter,system-ui,sans-serif; cursor:pointer;
+    }
+    .lip-deposit-tab.is-active { color:#292929; }
+    .lip-deposit-tab.is-active:after {
+        content:""; position:absolute; left:0; right:0; bottom:-1px; height:3px; background:#292929;
+    }
+    .lip-deposit-body { flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; padding:19px 18px 20px; }
+    .lip-deposit-content { max-width:520px; margin:0 auto; }
+    .lip-deposit-title { margin:0 0 9px; color:#292929; font-size:17px; line-height:1.3; font-weight:700; }
+    .lip-deposit-help { margin:0 0 16px; color:#333; font-size:12px; line-height:1.55; font-weight:400; }
+    .lip-deposit-card {
+        padding:13px; border:1px solid #e8e8e8; border-radius:11px;
+        background:#fff; box-sizing:border-box;
+    }
+    .lip-airtel-summary {
+        min-height:58px; display:flex; align-items:center; gap:11px;
+        padding:9px 10px; border-radius:8px; background:#f3f3f3; box-sizing:border-box;
+    }
+    .lip-airtel-icon {
+        width:39px; height:39px; flex:0 0 39px; object-fit:contain;
+        border-radius:7px; background:#e40000;
+    }
+    .lip-mobile-caption { color:#858585; font-size:10px; line-height:1.35; margin-bottom:3px; }
+    .lip-mobile-number { color:#333; font-size:13px; line-height:1.35; font-weight:500; }
+    .lip-amount-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:15px 0 7px; }
+    .lip-amount-label { color:#333; font-size:12px; font-weight:600; }
+    .lip-fees-note { color:#888; font-size:10px; }
+    .lip-amount-input-wrap {
+        height:43px; display:flex; border:1px solid #dedede; border-radius:7px;
+        overflow:hidden; background:#fff;
+    }
+    .lip-amount-prefix {
+        width:57px; flex:0 0 57px; display:flex; align-items:center; justify-content:center;
+        background:#f0f0f0; border-right:1px solid #dedede; color:#777; font-size:12px;
+    }
+    .lip-amount-input {
+        width:100%; min-width:0; border:0; outline:0; padding:0 11px;
+        background:#fff; color:#292929; font:500 14px Inter,system-ui,sans-serif;
+        user-select:text;
+    }
+    .lip-amount-range { margin-top:6px; color:#888; font-size:10px; }
+    .lip-deposit-submit {
+        width:100%; height:43px; margin-top:14px; border:0; border-radius:7px;
+        background:#e6e6e6; color:#888; font:600 13px Inter,system-ui,sans-serif;
+        cursor:default; transition:background .15s,color .15s;
+    }
+    .lip-deposit-submit.is-ready { background:#9bea00; color:#171a1e; cursor:pointer; }
+    .lip-deposit-footer { margin-top:14px; color:#333; font-size:10.5px; line-height:1.55; }
+    .lip-deposit-footer strong { font-weight:700; }
+    .lip-ussd-loading { flex:1; display:flex; align-items:center; justify-content:center; background:#fff; }
+    .lip-ussd-loading .lip-sheet-spinner { border-top-color:#333; }
+    @media (max-height:650px) {
+        .lip-deposit-body { padding-top:12px; }
+        .lip-deposit-title { font-size:15px; margin-bottom:6px; }
+        .lip-deposit-help { margin-bottom:10px; font-size:11px; }
+        .lip-deposit-card { padding:10px; }
+        .lip-deposit-footer { margin-top:9px; font-size:9.5px; }
+    }
+
     /* The lip is moved to <html> at runtime so app/page layout cannot contain it. */
     #bottomLip {
         position: fixed !important;
@@ -4908,6 +5023,115 @@ window.dismissSignal = dismissSignal;
             showToast('Failed to exit', 'error');
         }
     });
+})();
+</script>
+
+
+<script>
+/* Bottom bar actions and deposit/info sheets. Isolated from the game clock and round loop. */
+(function () {
+    const lip = document.getElementById('bottomLip');
+    if (!lip) return;
+    const closeControl = lip.querySelector('.lip-close');
+    const star = lip.querySelector('.lip-star');
+    const info = lip.querySelector('.lip-info');
+    const deposit = lip.querySelector('.lip-deposit');
+
+    [closeControl, star, info, deposit].forEach((el) => {
+        if (el) { el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); }
+    });
+    closeControl.setAttribute('aria-label', 'Exit');
+    star.setAttribute('aria-label', 'Add Aviator to favourites');
+    info.setAttribute('aria-label', 'Information');
+    deposit.setAttribute('aria-label', 'Deposit');
+
+    closeControl.addEventListener('click', () => showToast('Failed to exit', 'error'));
+    star.addEventListener('click', () => {
+        star.classList.remove('is-favouriting');
+        void star.getBoundingClientRect();
+        star.classList.add('is-favouriting');
+        showToast('Failed to add aviator to favourites', 'error');
+        window.setTimeout(() => star.classList.remove('is-favouriting'), 500);
+    });
+
+    const infoBackdrop = document.createElement('div');
+    infoBackdrop.className = 'lip-sheet-backdrop';
+    infoBackdrop.innerHTML = '<section class="lip-info-sheet" role="dialog" aria-label="Information"><button type="button" class="lip-sheet-close" aria-label="Close"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div class="lip-sheet-spinner" role="status" aria-label="Loading"></div></section>';
+    document.body.appendChild(infoBackdrop);
+    const closeInfo = () => infoBackdrop.classList.remove('is-open');
+    info.addEventListener('click', () => infoBackdrop.classList.add('is-open'));
+    infoBackdrop.addEventListener('click', closeInfo);
+
+    const depositBackdrop = document.createElement('div');
+    depositBackdrop.className = 'lip-sheet-backdrop';
+    depositBackdrop.innerHTML = `
+        <section class="lip-deposit-sheet" role="dialog" aria-label="Airtel mobile money deposit">
+            <header class="lip-deposit-header">
+                <button type="button" class="lip-deposit-back" aria-label="Back">‹</button>
+                <button type="button" class="lip-deposit-dismiss" aria-label="Close">×</button>
+            </header>
+            <nav class="lip-deposit-tabs" aria-label="Deposit method">
+                <button type="button" class="lip-deposit-tab is-active" data-deposit-tab="online">Online Deposit</button>
+                <button type="button" class="lip-deposit-tab" data-deposit-tab="ussd">USSD Deposit</button>
+            </nav>
+            <div class="lip-deposit-body" data-deposit-panel="online">
+                <div class="lip-deposit-content">
+                    <h2 class="lip-deposit-title">Deposit using Airtel</h2>
+                    <p class="lip-deposit-help">Simply enter the amount to deposit below. Make sure that you have a mobile money account and sufficient funds to make a deposit.</p>
+                    <div class="lip-deposit-card">
+                        <div class="lip-airtel-summary">
+                            <img class="lip-airtel-icon" src="airtelicon.png" alt="Airtel" onerror="this.style.opacity='0.0'">
+                            <div><div class="lip-mobile-caption">Your mobile number</div><div class="lip-mobile-number">+256 740042068</div></div>
+                        </div>
+                        <div class="lip-amount-heading"><span class="lip-amount-label">Amount</span><span class="lip-fees-note">Telco fees apply</span></div>
+                        <div class="lip-amount-input-wrap"><div class="lip-amount-prefix">UGX</div><input class="lip-amount-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Amount" /></div>
+                        <div class="lip-amount-range">Min: 500, Max: 5,000,000</div>
+                        <button type="button" class="lip-deposit-submit" aria-disabled="true">Deposit</button>
+                    </div>
+                    <div class="lip-deposit-footer"><strong>What happens next?</strong> Confirm the deposit request on your phone to complete deposit process.<br><strong>Note:</strong> Make sure any pop-up blocker is disabled.</div>
+                </div>
+            </div>
+            <div class="lip-ussd-loading" data-deposit-panel="ussd" hidden><div class="lip-sheet-spinner" role="status" aria-label="Loading"></div></div>
+        </section>`;
+    document.body.appendChild(depositBackdrop);
+    const sheet = depositBackdrop.querySelector('.lip-deposit-sheet');
+    const tabs = [...depositBackdrop.querySelectorAll('[data-deposit-tab]')];
+    const onlinePanel = depositBackdrop.querySelector('[data-deposit-panel="online"]');
+    const ussdPanel = depositBackdrop.querySelector('[data-deposit-panel="ussd"]');
+    const amountInput = depositBackdrop.querySelector('.lip-amount-input');
+    const submit = depositBackdrop.querySelector('.lip-deposit-submit');
+    const closeDeposit = () => depositBackdrop.classList.remove('is-open');
+    const selectDepositTab = (tab) => {
+        tabs.forEach((button) => button.classList.toggle('is-active', button.dataset.depositTab === tab));
+        onlinePanel.hidden = tab !== 'online';
+        ussdPanel.hidden = tab !== 'ussd';
+    };
+    deposit.addEventListener('click', () => {
+        selectDepositTab('online');
+        depositBackdrop.classList.add('is-open');
+    });
+    depositBackdrop.querySelector('.lip-deposit-dismiss').addEventListener('click', closeDeposit);
+    depositBackdrop.querySelector('.lip-deposit-back').addEventListener('click', closeDeposit);
+    tabs.forEach((button) => button.addEventListener('click', () => selectDepositTab(button.dataset.depositTab)));
+    amountInput.addEventListener('input', () => {
+        const digits = amountInput.value.replace(/\D/g, '');
+        if (amountInput.value !== digits) amountInput.value = digits;
+        const ready = digits.length > 0;
+        submit.classList.toggle('is-ready', ready);
+        submit.setAttribute('aria-disabled', String(!ready));
+    });
+    // The deposit action intentionally remains inert, even when visually enabled.
+
+    let touchStartX = null;
+    sheet.addEventListener('touchstart', (event) => {
+        if (event.touches.length === 1) touchStartX = event.touches[0].clientX;
+    }, { passive: true });
+    sheet.addEventListener('touchend', (event) => {
+        if (touchStartX === null || !event.changedTouches.length) return;
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(deltaX) > 45) selectDepositTab(deltaX < 0 ? 'ussd' : 'online');
+        touchStartX = null;
+    }, { passive: true });
 })();
 </script>
 
