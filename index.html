@@ -2015,11 +2015,95 @@ window.addEventListener('resize', function() {
         return Date.now();
     }
 
+    function closeCountdownAndScheduleLaunch() {
+        if (gamePhase !== 'countdown' || gameClock.countdownClosedAt) return;
+        gameClock.countdownClosedAt = gameClock.countdownDeadline;
+        bettingAllowed = false;
+        timeoutWindowActive = true;
+        roundTimerEl.innerHTML = 'Bets closed!';
+        hideCountdownOverlay();
+        enableBetButtons(false);
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+        const delay = Math.max(0, (gameClock.roundLaunchAt || getGameClockNow()) - getGameClockNow());
+        if (roundDelayTimeout) clearTimeout(roundDelayTimeout);
+        roundDelayTimeout = setTimeout(() => {
+            roundDelayTimeout = null;
+            if (gamePhase === 'countdown') {
+                timeoutWindowActive = false;
+                startCrashRound();
+            }
+        }, delay);
+    }
+
+    function completeCrashTransition() {
+        if (gamePhase !== 'crashed' || gameClock.transitionCompleted) return;
+        gameClock.transitionCompleted = true;
+        isFlyingAway = false;
+        const aircraft = document.getElementById('countdownAircraft');
+        if (aircraft) {
+            aircraft.style.opacity = '0';
+            aircraft.style.display = 'none';
+        }
+        const overlay = document.getElementById('countdownOverlay');
+        if (overlay) overlay.style.display = 'none';
+        resetAircraft();
+        processPendingBets();
+        startCountdown();
+    }
+
+    function reconcileGameAfterBackground() {
+        if (gameClock.reconciling || document.hidden) return;
+        gameClock.reconciling = true;
+        try {
+            const now = getGameClockNow();
+
+            if (gamePhase === 'countdown' && gameClock.countdownDeadline) {
+                const remaining = Math.max(0, gameClock.countdownDeadline - now);
+                if (remaining > 0) {
+                    const seconds = remaining / 1000;
+                    roundTimerEl.innerHTML = seconds.toFixed(1) + ' seconds to bet';
+                    countdownBar.style.width = ((4000 - remaining) / 4000 * 100) + '%';
+                    updateCountdownOverlay(seconds, 4.0);
+                    bettingAllowed = true;
+                } else {
+                    closeCountdownAndScheduleLaunch();
+                }
+            }
+
+            if (gamePhase === 'running' && gameClock.roundStartedAt) {
+                const elapsed = Math.max(0, (now - gameClock.roundStartedAt) / 1000);
+                currentMultiplier = calculateMultiplierAtTime(elapsed);
+                if (gameClock.randomCashoutAt && !cashoutTriggered &&
+                    now >= gameClock.randomCashoutAt &&
+                    gameClock.randomCashoutAt < gameClock.crashDeadline) {
+                    currentMultiplier = calculateMultiplierAtTime(
+                        (gameClock.randomCashoutAt - gameClock.roundStartedAt) / 1000
+                    );
+                    processRandomCashouts();
+                }
+                if (gameClock.crashDeadline && now >= gameClock.crashDeadline) {
+                    currentMultiplier = crashPoint;
+                    crashGame();
+                } else {
+                    updateMultiplier(performance.now());
+                }
+            }
+
+            if (gamePhase === 'crashed' && gameClock.nextRoundAt && now >= gameClock.nextRoundAt) {
+                completeCrashTransition();
+            }
+        } finally {
+            gameClock.lastForegroundAt = now;
+            gameClock.reconciling = false;
+        }
+    }
+
     function recordGameForeground() {
         gameClock.lastForegroundAt = getGameClockNow();
-        if (typeof reconcileGameAfterBackground === 'function') {
-            reconcileGameAfterBackground();
-        }
+        reconcileGameAfterBackground();
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -3289,11 +3373,18 @@ function processRandomCashouts() {
             gamePhase = 'countdown';
             gameClock.countdownStartedAt = getGameClockNow();
             gameClock.countdownDeadline = gameClock.countdownStartedAt + 4000;
+            gameClock.roundLaunchAt = gameClock.countdownDeadline + 1000;
             gameClock.countdownClosedAt = null;
             gameClock.roundStartedAt = null;
             gameClock.crashDeadline = null;
+            gameClock.randomCashoutAt = null;
             gameClock.crashTransitionStartedAt = null;
             gameClock.nextRoundAt = null;
+            gameClock.transitionCompleted = false;
+            if (roundDelayTimeout) {
+                clearTimeout(roundDelayTimeout);
+                roundDelayTimeout = null;
+            }
             bettingAllowed = true;
             timeoutWindowActive = false;
             cashoutTriggered = false;
@@ -3309,39 +3400,18 @@ function processRandomCashouts() {
             crashValueEl.style.color = '#28a71d';
             countdownBar.style.width = '0%';
     
-            let timeLeft = 4.0;
-            roundTimerEl.innerHTML = timeLeft.toFixed(1) + ' seconds to bet';
-
+            roundTimerEl.innerHTML = '4.0 seconds to bet';
             updateCountdownOverlay(4.0, 4.0);
-
             enableBetButtons(true);
 
             countdownInterval = setInterval(() => {
-                if (gamePhase !== 'countdown') return;
-
-                timeLeft -= 0.1;
-                const progress = ((4.0 - timeLeft) / 4.0) * 100;
-                countdownBar.style.width = progress + '%';
-        
-
+                if (gamePhase !== 'countdown' || gameClock.countdownClosedAt) return;
+                const remaining = Math.max(0, gameClock.countdownDeadline - getGameClockNow());
+                const timeLeft = remaining / 1000;
+                countdownBar.style.width = ((4000 - remaining) / 4000 * 100) + '%';
                 updateCountdownOverlay(timeLeft, 4.0);
-
-                if (timeLeft <= 0) {
-                    clearInterval(countdownInterval);
-                    bettingAllowed = false;
-                    roundTimerEl.innerHTML = 'Bets closed!';
-
-                    hideCountdownOverlay();
-
-                    enableBetButtons(false);
-
-                    timeoutWindowActive = true;
-                    setTimeout(() => {
-                        timeoutWindowActive = false;
-                        if (gamePhase === 'countdown') {
-                            startCrashRound();
-                        }
-                    }, 1000);
+                if (remaining <= 0) {
+                    closeCountdownAndScheduleLaunch();
                 } else {
                     roundTimerEl.innerHTML = timeLeft.toFixed(1) + ' seconds to bet';
                 }
@@ -3383,11 +3453,12 @@ function processRandomCashouts() {
         hideCountdownOverlay();
 
         //crashPoint = generateCrashPoint();
-        roundStartTime = getGameClockNow();
+        roundStartTime = gameClock.roundLaunchAt || getGameClockNow();
         gameClock.roundStartedAt = roundStartTime;
         gameClock.crashDeadline = gameClock.roundStartedAt +
             (Math.log(Math.max(1, crashPoint)) / GROWTH_CONSTANT) * 1000;
-        gameClock.countdownClosedAt = getGameClockNow();
+        gameClock.randomCashoutAt = gameClock.roundStartedAt + 2000;
+        gameClock.countdownClosedAt = gameClock.countdownDeadline;
         currentMultiplier = 1.00;
         gamePhase = 'running';
         // During flight, keep the existing pre-round count and deduct it in irregular steps.
@@ -3456,11 +3527,16 @@ function processRandomCashouts() {
         startSummaryProgress();
         startTotalWinClimbing();
 
+        const randomCashoutDelay = Math.max(0, gameClock.randomCashoutAt - getGameClockNow());
         setTimeout(() => {
-            if (gamePhase === 'running') {
+            if (gamePhase === 'running' && !cashoutTriggered &&
+                gameClock.randomCashoutAt < gameClock.crashDeadline) {
+                currentMultiplier = calculateMultiplierAtTime(
+                    (gameClock.randomCashoutAt - gameClock.roundStartedAt) / 1000
+                );
                 processRandomCashouts();
             }
-        }, 2000);
+        }, randomCashoutDelay);
 
         // Start the multiplier update loop
         animationFrameId = requestAnimationFrame(updateMultiplier);
@@ -3609,6 +3685,7 @@ function processRandomCashouts() {
         gamePhase = 'crashed';
         gameClock.crashTransitionStartedAt = getGameClockNow();
         gameClock.nextRoundAt = gameClock.crashTransitionStartedAt + FLY_AWAY_DURATION;
+        gameClock.transitionCompleted = false;
         fadeGlowOut();
 
         // Stop flight and start fly-away
@@ -3678,14 +3755,12 @@ function processRandomCashouts() {
                     
                 
                 }
-                resetAircraft();
-                processPendingBets();
-                startCountdown();
+                completeCrashTransition();
                 return;
             }
             
-            const now = performance.now();
-            const elapsed = now - flyAwayStartTime;
+            const now = getGameClockNow();
+            const elapsed = now - gameClock.crashTransitionStartedAt;
             flyAwayProgress = Math.min(1, elapsed / FLY_AWAY_DURATION);
             const pos = getFlyAwayPosition(flyAwayProgress);
             updateAircraftPosition(pos.x, pos.y);
@@ -3706,9 +3781,7 @@ function processRandomCashouts() {
                     const stats = document.getElementById('countdownStats');
                     
                 }
-                resetAircraft();
-                processPendingBets();
-                startCountdown();
+                completeCrashTransition();
             } else {
                 requestAnimationFrame(animateFlyAway);
             }
