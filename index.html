@@ -710,8 +710,8 @@
         visibility: visible !important;
         opacity: 1 !important;
         height: 60px !important;
-        position: static !important;
-        z-index: 50 !important;
+        position: fixed !important;
+        z-index: 100 !important;
         flex-shrink: 0 !important;
     }
 
@@ -1159,14 +1159,20 @@
         }
     }
 
-    /* Keep the original live header card pinned to the top during page scroll. */
+    /* Keep the live header fixed only within the visible game app, below the loading screen. */
     .app > .header-container {
-        position: -webkit-sticky !important;
-        position: sticky !important;
-        top: 0 !important;
-        z-index: 2147483646 !important;
-        align-self: flex-start !important;
+        position: fixed !important;
+        top: -22px !important;
+        left: 0 !important;
+        width: 100% !important;
+        margin-top: 0 !important;
+        z-index: 100 !important;
         background: #272727 !important;
+    }
+
+    /* Preserve the header's original 38px net space in the document flow. */
+    .app > #multiplierRibbon {
+        margin-top: 38px !important;
     }
 
 </style>
