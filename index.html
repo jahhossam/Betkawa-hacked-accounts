@@ -984,6 +984,19 @@
     .activity-tab-switch.is-prev #tabPrev,
     .activity-tab-switch.is-top #tabTop { color: #fff; }
 
+
+    /* Compact, single-line staker pills */
+    #activityContainer { padding: 4px !important; overflow: visible !important; }
+    .activity-row { box-sizing: border-box !important; height: 30px !important; min-height: 30px !important; margin-bottom: 2px !important; }
+    .staker-pill-content { gap: 5px; min-width: 0; }
+    .staker-section { flex: 0 0 auto; gap: 3px !important; min-width: 0 !important; }
+    .staker-pill-name { color: #9ea0a5; font-size: 10px; line-height: 1; font-weight: 500; white-space: nowrap; letter-spacing: -0.2px; }
+    .staker-values { flex: 1 1 auto; min-width: 0; margin: 0 0 0 4px !important; gap: 5px; overflow: visible !important; }
+    .staker-value-item { flex: 0 1 auto; min-width: 0 !important; white-space: nowrap; text-align: right; }
+    .staker-stake, .staker-cashout, .staker-pill-multiplier { display: inline-block; font-size: 9.5px !important; line-height: 1; font-weight: 500 !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .staker-stake, .staker-cashout { color: #c4c6ca !important; }
+    .staker-pill-multiplier { font-size: 10px !important; font-weight: 600 !important; text-shadow: 0 0 7px currentColor; }
+    .staker-win-item { margin-left: auto; }
 </style>
 </head>
 <body>
@@ -1805,7 +1818,7 @@ function generateStakersForRound() {
                 betAmount = Math.floor(maxStakeAmount - (i * step) + (Math.random() - 0.5) * step);
                 betAmount = Math.min(maxStakeAmount, Math.max(minStakeAmount, betAmount));
             }
-            const username = usernames[i % usernames.length] + (Math.random() > 0.5 ? Math.floor(Math.random() * 9) : '');
+            const username = 'b***' + (Math.random() < 0.5 ? Math.floor(Math.random() * 10) : String.fromCharCode(97 + Math.floor(Math.random() * 6)));
             
             // Consume the shared session-wide no-repeat avatar queue.
             const stakerPfp = getNextBottomPillImage();
@@ -2521,39 +2534,29 @@ function processRandomCashouts() {
             filteredStakers = previousRounds[0];
         }
         activityContainer.innerHTML = '';
-        filteredStakers.forEach((staker, index) => {
+        filteredStakers.forEach((staker) => {
             const cashoutValue = staker.amount * 4;
             const isCashedOut = staker.cashedOut;
             const cashoutMult = staker.cashoutMultiplier;
+            const multiplierColor = !cashoutMult ? '#9ea0a5' : cashoutMult < 2 ? '#5bc0ff' : cashoutMult < 10 ? '#a855f7' : '#ff1493';
+            const money = value => Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const row = document.createElement('div');
             row.className = `activity-row ${isCashedOut ? 'cashed-out' : ''}`;
-            row.style.cssText = 'background: ' + (isCashedOut ? '#3a5e20' : '#141516') + '; border-radius: 40px; padding: 0 16px; height: 44px; display: flex; align-items: center; margin-bottom: 8px;';
-            
+            row.style.cssText = 'box-sizing:border-box;width:calc(100% + 8px);margin:0 0 2px -4px;background:' + (isCashedOut ? '#263d20' : '#141516') + ';border-radius:40px;padding:0 6px;height:30px;min-height:30px;display:flex;align-items:center;overflow:visible;';
             row.innerHTML = `
-                      <div class="staker-pill-content">
-                        <div class="staker-section">
-                          <!-- PFP Image Circle instead of text -->
-                          <div style="width: 28px; height: 28px; border-radius: 50%; overflow: hidden; border: none; flex-shrink: 0; background: transparent; display: flex; align-items: center; justify-content: center;">
-                            <img src="${staker.pfp || 'assets/default.png'}" alt="${staker.username}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'font-size:11px;font-weight:700;color:white;\'>${staker.username.charAt(0).toUpperCase()}</span>';">
-                          </div>
-                          <span style="color: #9ea0a5; font-size: 13px; font-weight: 500; margin-left: 6px;">${staker.username}</span>
+                <div class="staker-pill-content">
+                    <div class="staker-section">
+                        <div style="width:28px;height:28px;border-radius:50%;overflow:hidden;border:none;flex:0 0 28px;background:transparent;display:flex;align-items:center;justify-content:center;">
+                            <img src="${staker.pfp || 'assets/default.png'}" alt="${staker.username}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'font-size:10px;font-weight:700;color:white;\\'>b</span>';">
                         </div>
-                        <div class="staker-values">
-                          <div class="staker-value-item">
-                            <span class="staker-stake" style="color: #9ea0a5; font-weight: 400; font-size: 13px;">${formatNumber(staker.amount)}</span>
-                          </div>
-                          <div class="staker-value-item">
-                            ${isCashedOut && cashoutMult ? 
-                              `<span class="multiplier-badge">${cashoutMult.toFixed(2)}x</span>` : 
-                              `<span style="width: 50px; display: inline-block;"></span>`
-                            }
-                          </div>
-                          <div class="staker-value-item">
-                            <span class="staker-cashout" style="color: #9ea0a5; font-weight: 400; font-size: 13px;">${formatNumber(cashoutValue)}</span>
-                          </div>
-                        </div>
-                      </div>
-                    `;
+                        <span class="staker-pill-name">${staker.username}</span>
+                    </div>
+                    <div class="staker-values">
+                        <div class="staker-value-item staker-stake-item"><span class="staker-stake">${money(staker.amount)}</span></div>
+                        <div class="staker-value-item staker-multiplier-item"><span class="staker-pill-multiplier" style="color:${multiplierColor};">${isCashedOut && cashoutMult ? cashoutMult.toFixed(2) + 'x' : '—'}</span></div>
+                        <div class="staker-value-item staker-win-item"><span class="staker-cashout">${money(cashoutValue)}</span></div>
+                    </div>
+                </div>`;
             activityContainer.appendChild(row);
         });
     }
