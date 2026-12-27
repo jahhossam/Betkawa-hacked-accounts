@@ -1456,6 +1456,56 @@
         }
     }
 
+
+    /* Compact menu: card ends immediately after the Home row. Width is preserved. */
+    #gameMenuOverlay {
+        padding-left: 35px;
+        padding-right: 35px;
+    }
+    #gameMenuCard {
+        height: auto;
+        max-height: calc(100dvh - 73px);
+    }
+    #gameMenuContent {
+        flex: 0 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+    .gm-profile {
+        padding: 8px 12px;
+        gap: 9px;
+    }
+    .gm-avatar {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+    }
+    .gm-settings,.gm-nav-list {
+        padding-top: 1px;
+        padding-bottom: 1px;
+    }
+    .gm-setting-row,.gm-nav-row {
+        min-height: 33px;
+        gap: 10px;
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+    .gm-home {
+        min-height: 38px;
+        flex-basis: 38px;
+        margin-top: 0;
+    }
+    .gm-spinner-view {
+        min-height: 120px;
+    }
+    @media (max-height:560px) {
+        #gameMenuOverlay { padding-top: 34px; padding-bottom: 10px; }
+        #gameMenuCard { max-height: calc(100dvh - 44px); }
+        .gm-profile { padding-top: 6px; padding-bottom: 6px; }
+        .gm-setting-row,.gm-nav-row { min-height: 30px; }
+        .gm-home { min-height: 36px; flex-basis: 36px; }
+    }
+
 </style>
 </head>
 <body>
