@@ -987,7 +987,7 @@
 
     /* Compact, single-line staker pills */
     #activityContainer { padding: 4px !important; overflow: visible !important; }
-    .activity-row { box-sizing: border-box !important; height: 31px !important; min-height: 31px !important; margin-bottom: 3px !important; }
+    .activity-row { box-sizing: border-box !important; height: 31px !important; min-height: 31px !important; margin-bottom: 4px !important; }
     .staker-pill-content { gap: 5px; min-width: 0; }
     .staker-section { flex: 0 0 auto; gap: 3px !important; min-width: 0 !important; }
     .staker-pill-name { color: #9ea0a5; font-size: 10px; line-height: 1; font-weight: 500; white-space: nowrap; letter-spacing: -0.2px; }
@@ -1383,7 +1383,7 @@
                             </div>
 
             <!-- STAKER SCOREBOARD -->
-    <div id="activityContainer" style="margin: 0; background: #111312; border-radius: 8px; padding: 4px;"></div>
+    <div id="activityContainer" style="margin: 0; background: #1b1c1d; border-radius: 8px; padding: 4px;"></div>
 
     <!-- FOOTER -->
     <div style="margin: 24px 16px 20px 16px; display: flex; justify-content: space-between;">
@@ -1807,12 +1807,12 @@ bottomPillFutureNumbers.forEach(number => {
 
 function generateStakersForRound() {
         const newStakers = [];
-        const step = (maxStakeAmount - minStakeAmount) / 37;
+        const step = (maxStakeAmount - minStakeAmount) / 49;
         
-        for (let i = 0; i < 38; i++) {
+        for (let i = 0; i < 50; i++) {
             let betAmount;
             if (i === 0) betAmount = maxStakeAmount;
-            else if (i === 37) betAmount = minStakeAmount;
+            else if (i === 49) betAmount = minStakeAmount;
             else {
                 const variation = Math.random() * step * 1.5;
                 betAmount = Math.floor(maxStakeAmount - (i * step) + (Math.random() - 0.5) * step);
@@ -2529,7 +2529,7 @@ function processRandomCashouts() {
     function updateActivityFeed() {
         let filteredStakers = [...stakers];
         if (currentTab === 'top') {
-            filteredStakers = [...stakers].sort((a, b) => b.win - a.win).slice(0, 38);
+            filteredStakers = [...stakers].sort((a, b) => b.win - a.win).slice(0, 50);
         } else if (currentTab === 'prev' && previousRounds.length > 0) {
             filteredStakers = previousRounds[0];
         }
