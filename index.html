@@ -1496,6 +1496,7 @@
         </div>
     </div>
 
+       <div id="pageScrollStop" aria-hidden="true" style="height:0; margin:0; padding:0;"></div>
        <div class="game-lower-dock">
        <!-- BET CARD 2 -->
        <div class="lower-bet-card" style="background: #1b1c1d; margin: 0 4px 8px 4px; padding: 6px 8px; border-radius: 12px; position: relative;">
@@ -2026,12 +2027,12 @@ bottomPillFutureNumbers.forEach(number => {
 
 function generateStakersForRound() {
         const newStakers = [];
-        const step = (maxStakeAmount - minStakeAmount) / 75;
+        const step = (maxStakeAmount - minStakeAmount) / 73;
         
-        for (let i = 0; i < 76; i++) {
+        for (let i = 0; i < 74; i++) {
             let betAmount;
             if (i === 0) betAmount = maxStakeAmount;
-            else if (i === 75) betAmount = minStakeAmount;
+            else if (i === 73) betAmount = minStakeAmount;
             else {
                 const variation = Math.random() * step * 1.5;
                 betAmount = Math.floor(maxStakeAmount - (i * step) + (Math.random() - 0.5) * step);
@@ -2748,7 +2749,7 @@ function processRandomCashouts() {
     function updateActivityFeed() {
         let filteredStakers = [...stakers];
         if (currentTab === 'top') {
-            filteredStakers = [...stakers].sort((a, b) => b.win - a.win).slice(0, 76);
+            filteredStakers = [...stakers].sort((a, b) => b.win - a.win).slice(0, 74);
         } else if (currentTab === 'prev' && previousRounds.length > 0) {
             filteredStakers = previousRounds[0];
         }
@@ -3961,6 +3962,33 @@ window.dismissSignal = dismissSignal;
     // ============================================================
     </script>
        
+<!-- Clamp the document's final scroll position at the gap immediately above Bet Card 2. -->
+<script>
+(function () {
+    const stop = document.getElementById('pageScrollStop');
+    if (!stop) return;
+    let clampQueued = false;
+    function getStopPosition() {
+        return Math.max(0, stop.getBoundingClientRect().top + window.scrollY);
+    }
+    function clampPageScroll() {
+        clampQueued = false;
+        const limit = getStopPosition();
+        if (window.scrollY > limit + 1) {
+            window.scrollTo(0, limit);
+        }
+    }
+    window.addEventListener('scroll', function () {
+        if (clampQueued) return;
+        clampQueued = true;
+        requestAnimationFrame(clampPageScroll);
+    }, { passive: true });
+    window.addEventListener('resize', clampPageScroll, { passive: true });
+    window.addEventListener('orientationchange', clampPageScroll, { passive: true });
+    clampPageScroll();
+})();
+</script>
+
 <!-- Decorative bottom lip: intentionally has no actions or destinations. -->
 <div id="bottomLip" aria-hidden="true">
     <div class="lip-close">
