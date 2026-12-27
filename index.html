@@ -4737,7 +4737,6 @@ window.dismissSignal = dismissSignal;
     overlay.addEventListener('click', function (event) {
         if (event.target === overlay) closeMenu();
     });
-    card.addEventListener('click', function (event) { event.stopPropagation(); });
     overlay.addEventListener('click', function (event) {
         const toastControl = event.target.closest('[data-gm-toast]');
         if (toastControl) {
