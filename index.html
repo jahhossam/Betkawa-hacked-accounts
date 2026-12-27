@@ -1807,12 +1807,12 @@ bottomPillFutureNumbers.forEach(number => {
 
 function generateStakersForRound() {
         const newStakers = [];
-        const step = (maxStakeAmount - minStakeAmount) / 49;
+        const step = (maxStakeAmount - minStakeAmount) / 61;
         
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < 62; i++) {
             let betAmount;
             if (i === 0) betAmount = maxStakeAmount;
-            else if (i === 49) betAmount = minStakeAmount;
+            else if (i === 61) betAmount = minStakeAmount;
             else {
                 const variation = Math.random() * step * 1.5;
                 betAmount = Math.floor(maxStakeAmount - (i * step) + (Math.random() - 0.5) * step);
@@ -2529,7 +2529,7 @@ function processRandomCashouts() {
     function updateActivityFeed() {
         let filteredStakers = [...stakers];
         if (currentTab === 'top') {
-            filteredStakers = [...stakers].sort((a, b) => b.win - a.win).slice(0, 50);
+            filteredStakers = [...stakers].sort((a, b) => b.win - a.win).slice(0, 62);
         } else if (currentTab === 'prev' && previousRounds.length > 0) {
             filteredStakers = previousRounds[0];
         }
