@@ -2875,13 +2875,13 @@ function processRandomCashouts() {
         }
 
         // Broad, strong ambient glow with restrained growth and no threshold reset.
-        const glowSize = 30 + progress * 4;
+        const glowSize = 36 + progress * 4;
         const glowIntensity = 0.92 + progress * 0.04;
-        const color1 = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.82)`;
-        const color2 = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.34)`;
+        const color1 = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.88)`;
+        const color2 = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.38)`;
 
         glowLayer.style.background = `
-            radial-gradient(circle at 50% 50%, ${color1} 0%, ${color2} 13%, transparent ${glowSize}%)
+            radial-gradient(circle at 50% 50%, ${color1} 0%, ${color2} 17%, transparent ${glowSize}%)
         `;
         glowLayer.style.opacity = glowIntensity;
         glowLayer.style.boxShadow = 'none';
