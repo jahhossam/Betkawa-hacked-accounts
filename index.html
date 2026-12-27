@@ -1634,6 +1634,7 @@
     }
     document.body.style.overflow = 'auto';
     document.body.style.height = 'auto';
+    if (window.installBet2ScrollWall) window.installBet2ScrollWall();
 
     // The app starts hidden behind the loader, so its canvas initially
     // measures 0x0. Resize it only after the app has become visible.
@@ -4003,6 +4004,93 @@ window.dismissSignal = dismissSignal;
         window.visualViewport.addEventListener('resize', syncLipToVisualViewport, { passive: true });
         window.visualViewport.addEventListener('scroll', syncLipToVisualViewport, { passive: true });
     }
+})();
+</script>
+
+
+<script>
+/* Preserve normal page scrolling, stopping when Bet Card 2 reaches the fixed header.
+   The existing activity/pill scroller and all bet-card markup remain untouched. */
+(function () {
+    let installed = false;
+
+    function installBet2ScrollWall() {
+        if (installed) return;
+        const header = document.querySelector('.header-container');
+        const secondBetCard = document.querySelector('.game-lower-dock .lower-bet-card');
+        if (!header || !secondBetCard) return;
+        installed = true;
+
+        function getScrollLimit() {
+            const headerBottom = header.getBoundingClientRect().bottom;
+            const betTopInDocument = secondBetCard.getBoundingClientRect().top + window.scrollY;
+            return Math.max(0, betTopInDocument - headerBottom);
+        }
+
+        function alignAtWall(limit) {
+            if (window.scrollY < limit) window.scrollTo(0, limit);
+        }
+
+        let lastTouchY = null;
+        let touchStartedInPills = false;
+
+        document.addEventListener('touchstart', function (event) {
+            if (!event.touches || event.touches.length !== 1) {
+                lastTouchY = null;
+                return;
+            }
+            touchStartedInPills = !!(event.target && event.target.closest &&
+                event.target.closest('#activityContainer'));
+            lastTouchY = event.touches[0].clientY;
+        }, { passive: true, capture: true });
+
+        document.addEventListener('touchmove', function (event) {
+            if (touchStartedInPills || lastTouchY === null ||
+                !event.touches || event.touches.length !== 1) return;
+
+            const currentY = event.touches[0].clientY;
+            const fingerDelta = currentY - lastTouchY;
+            lastTouchY = currentY;
+            if (fingerDelta >= 0) return;
+
+            const limit = getScrollLimit();
+            const projectedScroll = window.scrollY - fingerDelta;
+            if (projectedScroll > limit + 0.5) {
+                event.preventDefault();
+                alignAtWall(limit);
+            }
+        }, { passive: false, capture: true });
+
+        document.addEventListener('touchend', function () {
+            lastTouchY = null;
+            touchStartedInPills = false;
+        }, { passive: true, capture: true });
+
+        document.addEventListener('touchcancel', function () {
+            lastTouchY = null;
+            touchStartedInPills = false;
+        }, { passive: true, capture: true });
+
+        window.addEventListener('wheel', function (event) {
+            if (event.deltaY <= 0) return;
+            const limit = getScrollLimit();
+            if (window.scrollY + event.deltaY > limit + 0.5) {
+                event.preventDefault();
+                alignAtWall(limit);
+            }
+        }, { passive: false });
+
+        window.addEventListener('keydown', function (event) {
+            if (!['ArrowDown', 'PageDown', ' ', 'End'].includes(event.key)) return;
+            const limit = getScrollLimit();
+            if (window.scrollY >= limit - 0.5) {
+                event.preventDefault();
+                alignAtWall(limit);
+            }
+        }, { passive: false });
+    }
+
+    window.installBet2ScrollWall = installBet2ScrollWall;
 })();
 </script>
 
