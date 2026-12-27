@@ -1996,6 +1996,37 @@ window.addEventListener('resize', function() {
     let roundBetCountInterval = null;
     let summaryFractionInterval = null;
     let roundDelayTimeout = null;
+
+    // Background-persistence clock foundation.
+    // This records wall-clock lifecycle timestamps; existing game timers remain unchanged
+    // until the later migration stages connect them to this clock.
+    const gameClock = {
+        countdownStartedAt: null,
+        countdownDeadline: null,
+        roundStartedAt: null,
+        crashDeadline: null,
+        crashTransitionStartedAt: null,
+        nextRoundAt: null,
+        lastForegroundAt: Date.now(),
+        reconciling: false
+    };
+
+    function getGameClockNow() {
+        return Date.now();
+    }
+
+    function recordGameForeground() {
+        gameClock.lastForegroundAt = getGameClockNow();
+        if (typeof reconcileGameAfterBackground === 'function') {
+            reconcileGameAfterBackground();
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) recordGameForeground();
+    });
+    window.addEventListener('pageshow', recordGameForeground);
+    window.addEventListener('focus', recordGameForeground);
     let recentCrashHistory = [2.50, 1.80, 3.20, 1.20, 1.50, 2.10, 1.30, 4.00];
     let bettingAllowed = false;
     let timeoutWindowActive = false;
