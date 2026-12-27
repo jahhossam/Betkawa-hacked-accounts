@@ -1997,6 +1997,7 @@ window.addEventListener('resize', function() {
     let animationFrameId = null;
     let countdownInterval = null;
     let roundBetCountInterval = null;
+    let summaryFractionInterval = null;
     let roundDelayTimeout = null;
     let recentCrashHistory = [2.50, 1.80, 3.20, 1.20, 1.50, 2.10, 1.30, 4.00];
     let bettingAllowed = false;
@@ -3353,6 +3354,33 @@ function processRandomCashouts() {
         // During flight, keep the existing pre-round count and deduct it in irregular steps.
         if (roundBetCountInterval) clearInterval(roundBetCountInterval);
         const countdownBetCountEl = document.getElementById('countdownBetCount');
+        if (summaryFractionInterval) clearInterval(summaryFractionInterval);
+        const betCounterFractionEl = document.getElementById('betCounter');
+        const fractionStartingCount = countdownBetCountEl
+            ? (parseInt(countdownBetCountEl.textContent.replace(/[^0-9]/g, ''), 10) || 0)
+            : 0;
+        let fractionA = fractionStartingCount;
+        const fractionB = fractionStartingCount;
+        if (betCounterFractionEl) {
+            betCounterFractionEl.textContent = '(' + fractionA.toLocaleString() + '/' + fractionB.toLocaleString() + ')';
+        }
+        if (fractionStartingCount > 300) {
+            summaryFractionInterval = setInterval(() => {
+                if (gamePhase !== 'running') {
+                    clearInterval(summaryFractionInterval);
+                    summaryFractionInterval = null;
+                    return;
+                }
+                fractionA = Math.max(300, fractionA - (Math.floor(Math.random() * 31) + 5));
+                if (betCounterFractionEl) {
+                    betCounterFractionEl.textContent = '(' + fractionA.toLocaleString() + '/' + fractionB.toLocaleString() + ')';
+                }
+                if (fractionA === 300) {
+                    clearInterval(summaryFractionInterval);
+                    summaryFractionInterval = null;
+                }
+            }, 180);
+        }
         if (countdownBetCountEl) {
             let remainingBetCount = parseInt(countdownBetCountEl.textContent.replace(/[^0-9]/g, ''), 10) || 0;
             roundBetCountInterval = setInterval(() => {
@@ -3530,6 +3558,10 @@ function processRandomCashouts() {
         if (roundBetCountInterval) {
             clearInterval(roundBetCountInterval);
             roundBetCountInterval = null;
+        }
+        if (summaryFractionInterval) {
+            clearInterval(summaryFractionInterval);
+            summaryFractionInterval = null;
         }
         if (animationFrameId) cancelAnimationFrame(animationFrameId);
         if (totalWinUpdateInterval) clearInterval(totalWinUpdateInterval);
