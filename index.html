@@ -127,33 +127,36 @@
     }
 
     .round-summary-pill.top-mode {
+        width: 100%;
+        height: 116px;
         min-height: 116px;
+        max-height: 116px;
         padding: 10px 13px;
         gap: 0;
         justify-content: center;
+        background: #141516;
     }
     .round-summary-pill.top-mode > :not(#topSummary) { display: none !important; }
     #topSummary {
         display: none;
         width: 100%;
         flex-direction: column;
-        gap: 10px;
+        justify-content: center;
+        gap: 12px;
     }
     .round-summary-pill.top-mode #topSummary { display: flex; }
-    .top-filter-group { width: 100%; display: flex; flex-direction: column; gap: 5px; }
-    .top-filter-labels { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center; text-align: center; }
-    .top-filter-labels span { color: rgba(255,255,255,0.68); font-size: 10px; line-height: 1.1; font-weight: 400; cursor: pointer; }
-    .top-filter-labels span.is-selected { color: #fff; font-weight: 600; }
+    .top-filter-group { width: 100%; display: block; }
     .top-slider {
         position: relative;
         isolation: isolate;
         display: grid;
         grid-template-columns: repeat(3,minmax(0,1fr));
+        align-items: center;
         width: 100%;
-        height: 20px;
+        height: 28px;
         padding: 2px;
         border-radius: 30px;
-        background: #242629;
+        background: #292b2e;
         overflow: hidden;
     }
     .top-slider-indicator {
@@ -164,12 +167,27 @@
         width: calc((100% - 4px) / 3);
         height: calc(100% - 4px);
         border-radius: 24px;
-        background: #45484d;
+        background: #505358;
         transform: translateX(0);
         transition: transform 260ms cubic-bezier(.22,.8,.25,1);
         pointer-events: none;
     }
-    .top-slider button { position: relative; z-index: 1; min-width: 0; border: 0; padding: 0; background: transparent; cursor: pointer; }
+    .top-slider button {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        border: 0;
+        padding: 0 2px;
+        color: rgba(255,255,255,0.72);
+        font: 400 10px/1 'Inter', sans-serif;
+        white-space: nowrap;
+        background: transparent;
+        cursor: pointer;
+    }
+    .top-slider button.is-selected { color: #fff; font-weight: 600; }
     .top-slider button:focus, .top-slider button:active { outline: none; }
 
     .summary-bet-counter {
@@ -1233,21 +1251,27 @@
     .activity-card.top-tab-active #activityColumnHeaders { display: none !important; }
     .activity-card.top-tab-active #activityContainer {
         display: flex !important;
-        align-items: center;
+        flex: 0 0 100px !important;
+        width: 100% !important;
+        height: 100px !important;
+        min-height: 100px !important;
+        max-height: 100px !important;
+        align-items: flex-start;
         justify-content: center;
+        padding-top: 10px !important;
         overflow: hidden !important;
         overscroll-behavior: none !important;
         touch-action: pan-y !important;
         scrollbar-width: none !important;
     }
     .top-loading-spinner {
-        width: 17px;
-        height: 17px;
-        border: 2px solid rgba(255,255,255,0.18);
+        width: 25px;
+        height: 25px;
+        border: 3px solid rgba(255,255,255,0.18);
         border-top-color: #fff;
         border-radius: 50%;
         animation: topSpinnerTurn 0.8s linear infinite;
-        flex: 0 0 17px;
+        flex: 0 0 25px;
     }
     @keyframes topSpinnerTurn { to { transform: rotate(360deg); } }
     @media (max-height: 700px) {
@@ -1718,29 +1742,19 @@
                                 </div>
                                 <div id="topSummary" aria-label="Top rankings filters">
                                     <div class="top-filter-group">
-                                        <div class="top-filter-labels">
-                                            <span data-filter="metric" data-value="x" onclick="setTopFilter('metric','x')">X</span>
-                                            <span data-filter="metric" data-value="win" onclick="setTopFilter('metric','win')">Win</span>
-                                            <span data-filter="metric" data-value="rounds" onclick="setTopFilter('metric','rounds')">Rounds</span>
-                                        </div>
                                         <div class="top-slider" id="topMetricSlider" role="group" aria-label="Top metric">
                                             <div class="top-slider-indicator"></div>
-                                            <button type="button" aria-label="X" onclick="setTopFilter('metric','x')"></button>
-                                            <button type="button" aria-label="Win" onclick="setTopFilter('metric','win')"></button>
-                                            <button type="button" aria-label="Rounds" onclick="setTopFilter('metric','rounds')"></button>
+                                            <button type="button" data-filter="metric" data-value="x" aria-label="X" onclick="setTopFilter('metric','x')">X</button>
+                                            <button type="button" data-filter="metric" data-value="win" aria-label="Win" onclick="setTopFilter('metric','win')">Win</button>
+                                            <button type="button" data-filter="metric" data-value="rounds" aria-label="Rounds" onclick="setTopFilter('metric','rounds')">Rounds</button>
                                         </div>
                                     </div>
                                     <div class="top-filter-group">
-                                        <div class="top-filter-labels">
-                                            <span data-filter="period" data-value="day" onclick="setTopFilter('period','day')">Day</span>
-                                            <span data-filter="period" data-value="month" onclick="setTopFilter('period','month')">Month</span>
-                                            <span data-filter="period" data-value="year" onclick="setTopFilter('period','year')">Year</span>
-                                        </div>
                                         <div class="top-slider" id="topPeriodSlider" role="group" aria-label="Top time period">
                                             <div class="top-slider-indicator"></div>
-                                            <button type="button" aria-label="Day" onclick="setTopFilter('period','day')"></button>
-                                            <button type="button" aria-label="Month" onclick="setTopFilter('period','month')"></button>
-                                            <button type="button" aria-label="Year" onclick="setTopFilter('period','year')"></button>
+                                            <button type="button" data-filter="period" data-value="day" aria-label="Day" onclick="setTopFilter('period','day')">Day</button>
+                                            <button type="button" data-filter="period" data-value="month" aria-label="Month" onclick="setTopFilter('period','month')">Month</button>
+                                            <button type="button" data-filter="period" data-value="year" aria-label="Year" onclick="setTopFilter('period','year')">Year</button>
                                         </div>
                                     </div>
                                 </div>
@@ -2964,9 +2978,9 @@ function processRandomCashouts() {
         const periodSlider = document.getElementById('topPeriodSlider');
         if (metricSlider) metricSlider.querySelector('.top-slider-indicator').style.transform = 'translateX(' + metricIndex * 100 + '%)';
         if (periodSlider) periodSlider.querySelector('.top-slider-indicator').style.transform = 'translateX(' + periodIndex * 100 + '%)';
-        document.querySelectorAll('.top-filter-labels span').forEach(label => {
-            const selected = label.dataset.filter === 'metric' ? topMetricSelection : topPeriodSelection;
-            label.classList.toggle('is-selected', label.dataset.value === selected);
+        document.querySelectorAll('.top-slider button[data-filter]').forEach(option => {
+            const selected = option.dataset.filter === 'metric' ? topMetricSelection : topPeriodSelection;
+            option.classList.toggle('is-selected', option.dataset.value === selected);
         });
     }
 
