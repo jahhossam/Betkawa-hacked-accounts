@@ -1354,9 +1354,9 @@
                             <div class="round-summary-pill">
                                 <div class="summary-top-row">
                                     <div class="summary-pfps">
-                                        <div class="summary-pfp"><img id="summaryPfp1" src="assets/pfp1.png" alt="PFP" onerror="this.style.display='none';"></div>
-                                        <div class="summary-pfp"><img id="summaryPfp2" src="assets/pfp2.png" alt="PFP" onerror="this.style.display='none';"></div>
-                                        <div class="summary-pfp"><img id="summaryPfp3" src="assets/pfp3.png" alt="PFP" onerror="this.style.display='none';"></div>
+                                        <div class="summary-pfp"><img id="summaryPfp1" src="assets/bottompill1.jpg" alt="PFP"></div>
+                                        <div class="summary-pfp"><img id="summaryPfp2" src="assets/bottompill2.jpg" alt="PFP"></div>
+                                        <div class="summary-pfp"><img id="summaryPfp3" src="assets/bottompill3.jpg" alt="PFP"></div>
                                     </div>
                                     <div id="totalPayout" class="total-win-value summary-total-amount">0.00</div>
                                 </div>
@@ -1739,34 +1739,62 @@ let signalTimeout = null;
     }, 4000);
 }
 
+// ============================================================
+// BOTTOM PLAYER + TOTAL-WIN AVATAR POOL
+// One shuffled bag is shared by the staker pills and summary PFPs.
+// Each available JPG is used once before the pool is reshuffled.
+// ============================================================
+const bottomPillInitialNumbers = [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+    14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+    26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+];
+const bottomPillFutureNumbers = Array.from({ length: 30 }, (_, index) => index + 41);
+let bottomPillAvailableImages = bottomPillInitialNumbers.map(number => `assets/bottompill${number}.jpg`);
+let bottomPillImageQueue = shuffleBottomPillImages([...bottomPillAvailableImages]);
+let bottomPillLastImage = null;
+
+function shuffleBottomPillImages(images) {
+    for (let i = images.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [images[i], images[j]] = [images[j], images[i]];
+    }
+    return images;
+}
+
+function addAvailableBottomPillImages(images) {
+    const additions = images.filter(path => !bottomPillAvailableImages.includes(path));
+    if (!additions.length) return;
+    bottomPillAvailableImages.push(...additions);
+    bottomPillImageQueue.push(...additions);
+    shuffleBottomPillImages(bottomPillImageQueue);
+}
+
+function getNextBottomPillImage() {
+    if (!bottomPillImageQueue.length) {
+        bottomPillImageQueue = shuffleBottomPillImages([...bottomPillAvailableImages]);
+        if (bottomPillImageQueue.length > 1 && bottomPillImageQueue[0] === bottomPillLastImage) {
+            [bottomPillImageQueue[0], bottomPillImageQueue[1]] = [bottomPillImageQueue[1], bottomPillImageQueue[0]];
+        }
+    }
+    const nextImage = bottomPillImageQueue.shift();
+    bottomPillLastImage = nextImage;
+    return nextImage;
+}
+
+// Check reserved 41-70 JPG paths. Missing files are ignored until uploaded;
+// once present on a later session, they join the same no-repeat rotation.
+bottomPillFutureNumbers.forEach(number => {
+    const path = `assets/bottompill${number}.jpg`;
+    const probe = new Image();
+    probe.onload = () => addAvailableBottomPillImages([path]);
+    probe.onerror = () => {};
+    probe.src = path;
+});
+
 function generateStakersForRound() {
         const newStakers = [];
         const step = (maxStakeAmount - minStakeAmount) / 23;
-        
-        // ============================================================
-        // PILLPFP IMAGES - 24 images for 24 pill slots
-        // ============================================================
-        const pfpImages = [
-    'assets/pfp1.png', 'assets/pfp2.png', 'assets/pfp3.png',
-    'assets/pfp4.png', 'assets/pfp5.png', 'assets/pfp6.png',
-    'assets/pfp7.png', 'assets/pfp8.png', 'assets/pfp9.png',
-    'assets/pfp10.png', 'assets/image5.png', 'assets/image6.png',
-    'assets/image7.png', 'assets/image8.png', 'assets/image9.png',
-    'assets/image10.png', 'assets/image11.png', 'assets/image12.png',
-    'assets/image13.png', 'assets/image4.png', 'assets/pfp1.png',
-    'assets/pfp2.png', 'assets/pfp3.png', 'assets/pfp4.png'
-];
-        
-        // Shuffle the PILLPFP images for random assignment each round
-        function shuffleArray(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
-            }
-            return array;
-        }
-        
-        const shuffledpfps = shuffleArray([...pfpImages]);
         
         for (let i = 0; i < 24; i++) {
             let betAmount;
@@ -1779,8 +1807,8 @@ function generateStakersForRound() {
             }
             const username = usernames[i % usernames.length] + (Math.random() > 0.5 ? Math.floor(Math.random() * 9) : '');
             
-            // Assign a PILLPFP image from the shuffled array
-            const pfpIndex = i % shuffledpfps.length;
+            // Consume the shared session-wide no-repeat avatar queue.
+            const stakerPfp = getNextBottomPillImage();
             
             newStakers.push({
                 id: `staker_${Date.now()}_${i}`,
@@ -1791,7 +1819,7 @@ function generateStakersForRound() {
                 win: 0,
                 cashedOut: false,
                 cashoutMultiplier: null,
-                pfp: shuffledpfps[pfpIndex] // Renamed: pillpfp
+                pfp: stakerPfp
             });
         }
         return newStakers;
@@ -2565,28 +2593,15 @@ function processRandomCashouts() {
             if (pfp3) pfp3.src = pfpImages[Math.floor(Math.random() * pfpImages.length)];
             
             // ============================================================
-            // SUMMARY PANEL PFPS - ROTATE IMAGES
+            // SUMMARY PANEL PFPS - SHARE THE STAKER NO-REPEAT IMAGE QUEUE
             // ============================================================
-            const summaryPfpImages = [
-                'assets/pfp1.png', 'assets/pfp2.png', 'assets/pfp3.png',
-                'assets/pfp4.png', 'assets/pfp5.png', 'assets/pfp6.png',
-                'assets/pfp7.png', 'assets/pfp8.png', 'assets/pfp9.png',
-                'assets/pfp10.png'
-            ];
-            
             const summaryPfp1 = document.getElementById('summaryPfp1');
             const summaryPfp2 = document.getElementById('summaryPfp2');
             const summaryPfp3 = document.getElementById('summaryPfp3');
-            
-            if (summaryPfp1) {
-                summaryPfp1.src = summaryPfpImages[Math.floor(Math.random() * summaryPfpImages.length)];
-            }
-            if (summaryPfp2) {
-                summaryPfp2.src = summaryPfpImages[Math.floor(Math.random() * summaryPfpImages.length)];
-            }
-            if (summaryPfp3) {
-                summaryPfp3.src = summaryPfpImages[Math.floor(Math.random() * summaryPfpImages.length)];
-            }
+
+            if (summaryPfp1) summaryPfp1.src = getNextBottomPillImage();
+            if (summaryPfp2) summaryPfp2.src = getNextBottomPillImage();
+            if (summaryPfp3) summaryPfp3.src = getNextBottomPillImage();
             
             const stats = document.getElementById('countdownStats');
             if (stats) stats.style.display = 'flex';
