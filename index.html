@@ -1175,6 +1175,125 @@
         margin-top: 38px !important;
     }
 
+
+    /* Native two-region layout: upper game scroll + independently scrollable lower dock. */
+    :root {
+        --game-header-bottom: 38px;
+        --lower-dock-height: clamp(250px, 43vh, 390px);
+        --bottom-lip-height: calc(clamp(56px, 14.65vw, 225px) + env(safe-area-inset-bottom));
+    }
+    html, body {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden !important;
+        overscroll-behavior: none;
+    }
+    body {
+        position: fixed !important;
+        inset: 0 !important;
+        padding: 0 !important;
+        touch-action: pan-y !important;
+    }
+    .app {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        max-height: 100dvh !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        background: #0d0d0d !important;
+    }
+    .app > .main-game-scroll {
+        position: absolute !important;
+        top: var(--game-header-bottom) !important;
+        right: 0 !important;
+        bottom: calc(var(--lower-dock-height) + var(--bottom-lip-height)) !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 0 12px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        overscroll-behavior-y: contain !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-y !important;
+        box-sizing: border-box !important;
+    }
+    .main-game-scroll > #multiplierRibbon {
+        margin-top: 0 !important;
+    }
+    .app > .game-lower-dock {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: var(--bottom-lip-height) !important;
+        top: auto !important;
+        z-index: 1000 !important;
+        display: block !important;
+        width: 100% !important;
+        height: var(--lower-dock-height) !important;
+        min-height: 0 !important;
+        max-height: var(--lower-dock-height) !important;
+        margin: 0 !important;
+        padding: 0 0 8px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        overscroll-behavior-y: contain !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-y !important;
+        background: #0d0d0d !important;
+        box-sizing: border-box !important;
+    }
+    .game-lower-dock > .lower-bet-card {
+        position: relative !important;
+        flex: none !important;
+    }
+    .game-lower-dock > .activity-card {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin-top: 4px !important;
+        margin-bottom: 12px !important;
+    }
+    .activity-card > div:first-child,
+    .activity-card > .round-summary-pill {
+        flex: 0 0 auto !important;
+    }
+    .activity-card > #activityContainer {
+        display: block !important;
+        flex: 0 0 428px !important;
+        width: 100% !important;
+        height: 428px !important;
+        min-height: 428px !important;
+        max-height: 428px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        overscroll-behavior-y: auto !important;
+        touch-action: pan-y !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        box-sizing: border-box !important;
+    }
+    #activityContainer::-webkit-scrollbar { display: none !important; }
+    @media (max-height: 700px) {
+        :root { --lower-dock-height: clamp(230px, 43vh, 320px); }
+        .game-lower-dock > .lower-bet-card {
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+        }
+    }
+
 </style>
 </head>
 <body>
@@ -1403,6 +1522,8 @@
             </svg>
         </div>
     </div>
+
+       <div class="main-game-scroll">
          <!-- MULTIPLIER RIBBON -->
    
         <!-- MULTIPLIER RIBBON -->
@@ -1495,6 +1616,7 @@
             </div>
         </div>
     </div>
+       </div><!-- /.main-game-scroll -->
 
        <div class="game-lower-dock">
        <!-- BET CARD 2 -->
@@ -1587,40 +1709,12 @@
     
 
     <script>
-  // The document scrolls normally until the activity section is reached.
-  // Inside the fixed 10-row viewport, only the pills scroll. At the bottom,
-  // block further downward chaining so the page and summary stay in place.
+  // The activity list keeps its own native scroll. At either edge, allow
+  // normal browser scroll chaining to the lower dock (not the upper game area).
   (function () {
     const list = document.getElementById('activityContainer');
     if (!list) return;
-    let touchStartY = 0;
-
-    list.addEventListener('touchstart', function (event) {
-      if (event.touches && event.touches.length) {
-        touchStartY = event.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    list.addEventListener('touchmove', function (event) {
-      if (!event.touches || !event.touches.length) return;
-      const currentY = event.touches[0].clientY;
-      const fingerDelta = currentY - touchStartY;
-      const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
-
-      // Finger moving upward at the list's bottom would otherwise scroll
-      // the document. Keep that gesture contained at the final pill.
-      if (atBottom && fingerDelta < 0) {
-        event.preventDefault();
-      }
-      touchStartY = currentY;
-    }, { passive: false });
-
-    list.addEventListener('wheel', function (event) {
-      const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
-      if (atBottom && event.deltaY > 0) {
-        event.preventDefault();
-      }
-    }, { passive: false });
+    list.style.overscrollBehaviorY = 'auto';
   })();
 
   function openAviatorApp() {
