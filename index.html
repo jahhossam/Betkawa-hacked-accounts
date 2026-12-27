@@ -389,12 +389,12 @@
     align-items: center;
     gap: 10px;
     padding: 6px 8px 6px 20px;
-    background: linear-gradient(90deg, rgba(26,26,26,0.88) 0%, rgba(26,42,26,0.78) 40%, rgba(31,58,31,0.64) 70%, rgba(42,74,42,0.42) 100%);
+    background: linear-gradient(90deg, rgba(26,26,26,0.28) 0%, rgba(26,42,26,0.20) 40%, rgba(31,58,31,0.14) 70%, rgba(42,74,42,0.08) 100%);
     border: 2px solid rgba(58, 200, 58, 0.541);
     border-radius: 60px;
     box-shadow: 0 0 30px rgba(58, 200, 58, 0.15), 0 4px 20px rgba(0,0,0,0.4);
-    width: max-content;
-    min-width: 360px;
+    width: 360px;
+    min-width: 0;
     max-width: calc(100vw - 16px);
     box-sizing: border-box;
     height: 48px;
@@ -2079,9 +2079,11 @@ let signalTimeout = null;
     rewardSection.style.cssText = `
         background: linear-gradient(135deg, #3a7a2a, #4a9a3a);
         border-radius: 40px;
-        padding: 3px 16px;
-        flex: 0 0 auto;
+        padding: 3px 10px;
+        flex: 0 1 auto;
+        width: max-content;
         min-width: 28%;
+        max-width: 55%;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -2135,9 +2137,12 @@ let signalTimeout = null;
         position: relative;
         z-index: 1;
         white-space: nowrap;
-        flex-shrink: 0;
+        flex-shrink: 1;
+        max-width: 100%;
     `;
     rewardAmount.textContent = formatCurrency(amount);
+    // Let the inner reward card grow with the amount, while keeping long values inside its fixed toast allocation.
+    rewardAmount.style.fontSize = Math.max(10, Math.min(16, 16 - Math.max(0, rewardAmount.textContent.length - 8) * 0.8)) + 'px';
     
     rewardSection.appendChild(rewardLabel);
     rewardSection.appendChild(rewardAmount);
