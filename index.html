@@ -976,12 +976,21 @@
     /* Interactive bottom-bar controls and mobile-money sheets. */
     #bottomLip { pointer-events:auto !important; z-index:2147483644 !important; }
     #bottomLip .lip-close, #bottomLip .lip-star, #bottomLip .lip-info, #bottomLip .lip-deposit { cursor:pointer; }
-    #bottomLip .lip-star { transform-origin:50% 50%; }
-    #bottomLip .lip-star.is-favouriting { animation:lipStarFavourite .48s ease-in-out; }
-    @keyframes lipStarFavourite {
-        0% { transform:rotate(0deg); fill:transparent; }
-        45% { transform:rotate(180deg); fill:#9bea00; }
-        100% { transform:rotate(360deg); fill:transparent; }
+    #bottomLip .lip-star,
+    #bottomLip .lip-info {
+        -webkit-tap-highlight-color: transparent !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        user-select: none;
+    }
+    #bottomLip .lip-star:focus,
+    #bottomLip .lip-star:active,
+    #bottomLip .lip-info:focus,
+    #bottomLip .lip-info:active {
+        outline: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
     }
     .lip-sheet-backdrop {
         position:fixed; inset:0; z-index:2147483645; display:none;
@@ -5048,11 +5057,9 @@ window.dismissSignal = dismissSignal;
 
     closeControl.addEventListener('click', () => showToast('Failed to exit', 'error'));
     star.addEventListener('click', () => {
-        star.classList.remove('is-favouriting');
-        void star.getBoundingClientRect();
-        star.classList.add('is-favouriting');
+        star.setAttribute('fill', '#9bea00');
         showToast('Failed to add aviator to favourites', 'error');
-        window.setTimeout(() => star.classList.remove('is-favouriting'), 500);
+        window.setTimeout(() => star.setAttribute('fill', 'none'), 180);
     });
 
     const infoBackdrop = document.createElement('div');
