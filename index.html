@@ -3362,7 +3362,7 @@ function processRandomCashouts() {
         let fractionA = fractionStartingCount;
         const fractionB = fractionStartingCount;
         if (betCounterFractionEl) {
-            betCounterFractionEl.textContent = '(' + fractionA.toLocaleString() + '/' + fractionB.toLocaleString() + ')';
+            betCounterFractionEl.textContent = fractionA.toLocaleString() + '/' + fractionB.toLocaleString() + ' Bets';
         }
         if (fractionStartingCount > 300) {
             summaryFractionInterval = setInterval(() => {
@@ -3373,7 +3373,7 @@ function processRandomCashouts() {
                 }
                 fractionA = Math.max(300, fractionA - (Math.floor(Math.random() * 31) + 5));
                 if (betCounterFractionEl) {
-                    betCounterFractionEl.textContent = '(' + fractionA.toLocaleString() + '/' + fractionB.toLocaleString() + ')';
+                    betCounterFractionEl.textContent = fractionA.toLocaleString() + '/' + fractionB.toLocaleString() + ' Bets';
                 }
                 if (fractionA === 300) {
                     clearInterval(summaryFractionInterval);
