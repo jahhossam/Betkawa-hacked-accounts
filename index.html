@@ -4072,7 +4072,8 @@ window.dismissSignal = dismissSignal;
         }, { passive: true, capture: true });
 
         window.addEventListener('wheel', function (event) {
-            if (event.deltaY <= 0) return;
+            if (event.deltaY <= 0 ||
+                (event.target && event.target.closest && event.target.closest('#activityContainer'))) return;
             const limit = getScrollLimit();
             if (window.scrollY + event.deltaY > limit + 0.5) {
                 event.preventDefault();
@@ -4081,7 +4082,8 @@ window.dismissSignal = dismissSignal;
         }, { passive: false });
 
         window.addEventListener('keydown', function (event) {
-            if (!['ArrowDown', 'PageDown', ' ', 'End'].includes(event.key)) return;
+            if ((event.target && event.target.closest && event.target.closest('#activityContainer')) ||
+                !['ArrowDown', 'PageDown', ' ', 'End'].includes(event.key)) return;
             const limit = getScrollLimit();
             if (window.scrollY >= limit - 0.5) {
                 event.preventDefault();
