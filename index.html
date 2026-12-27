@@ -974,7 +974,7 @@
 
 
     /* Interactive bottom-bar controls and mobile-money sheets. */
-    #bottomLip { pointer-events:auto !important; }
+    #bottomLip { pointer-events:auto !important; z-index:2147483644 !important; }
     #bottomLip .lip-close, #bottomLip .lip-star, #bottomLip .lip-info, #bottomLip .lip-deposit { cursor:pointer; }
     #bottomLip .lip-star { transform-origin:50% 50%; }
     #bottomLip .lip-star.is-favouriting { animation:lipStarFavourite .48s ease-in-out; }
@@ -1079,6 +1079,7 @@
     .lip-deposit-footer strong { font-weight:700; }
     .lip-ussd-loading { flex:1; display:flex; align-items:center; justify-content:center; background:#fff; }
     .lip-ussd-loading .lip-sheet-spinner { border-top-color:#333; }
+    .lip-ussd-loading[hidden] { display:none !important; }
     @media (max-height:650px) {
         .lip-deposit-body { padding-top:12px; }
         .lip-deposit-title { font-size:15px; margin-bottom:6px; }
